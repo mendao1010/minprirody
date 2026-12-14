@@ -1,0 +1,879 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Минприроды России — интерактивная схема управления</title>
+  <style>
+    :root {
+      --ink: #17362d;
+      --ink-soft: #486259;
+      --muted: #6b7b73;
+      --paper: #f3f5ef;
+      --surface: #fffefa;
+      --line: #d7dfd6;
+      --forest: #164b3c;
+      --forest-dark: #0e3027;
+      --forest-light: #e6f0e9;
+      --lime: #c9e36e;
+      --blue: #466c83;
+      --blue-soft: #edf3f7;
+      --gold: #a8752e;
+      --gold-soft: #fbf3e5;
+      --violet: #706080;
+      --violet-soft: #f2eef6;
+      --coral: #b7654d;
+      --coral-soft: #f8eee9;
+      --shadow: 0 15px 38px rgba(29, 58, 44, .075);
+      --radius: 18px;
+      font-synthesis: none;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 87% 4%, rgba(201, 227, 110, .18), transparent 19rem),
+        radial-gradient(circle at 0% 40%, rgba(193, 214, 196, .22), transparent 24rem),
+        var(--paper);
+      font: 16px/1.55 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    }
+    a { color: #155e4b; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    a:hover { color: #9c573b; }
+    button { font: inherit; }
+    .wrap { width: min(1320px, calc(100% - 44px)); margin: 0 auto; }
+    .hero {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      padding: 46px 0 33px;
+      color: #f5f8ee;
+      background: linear-gradient(118deg, var(--forest-dark) 0%, #174e3c 59%, #3b6b4c 100%);
+    }
+    .hero::before, .hero::after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      border: 1px solid rgba(232, 247, 214, .18);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+    .hero::before {
+      width: 540px; height: 540px; right: -120px; top: -290px;
+      box-shadow: 0 0 0 44px rgba(232,247,214,.035), 0 0 0 91px rgba(232,247,214,.025), 0 0 0 150px rgba(232,247,214,.018);
+    }
+    .hero::after {
+      width: 260px; height: 260px; left: 58%; bottom: -214px;
+      box-shadow: 0 0 0 34px rgba(232,247,214,.035), 0 0 0 72px rgba(232,247,214,.025);
+    }
+    .hero-inner { position: relative; }
+    .eyebrow, .section-kicker, .tier-label {
+      text-transform: uppercase;
+      letter-spacing: .13em;
+      font-size: .72rem;
+      font-weight: 850;
+    }
+    .eyebrow { color: #d6e7ad; }
+    h1 {
+      max-width: 860px;
+      margin: 11px 0 10px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(2.5rem, 5.2vw, 4.5rem);
+      line-height: 1.02;
+      font-weight: 600;
+      letter-spacing: -.04em;
+    }
+    .dek { max-width: 770px; margin: 0; color: #dbe8dc; font-size: 1.08rem; }
+    .hero-bottom {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 16px; margin-top: 28px;
+    }
+    .hero-stats { display: flex; flex-wrap: wrap; gap: 9px; }
+    .hero-stat {
+      min-width: 125px; padding: 10px 13px;
+      border: 1px solid rgba(245,248,238,.18); border-radius: 12px;
+      background: rgba(3,29,22,.24);
+    }
+    .hero-stat b { display: block; color: #fff; font-size: 1.18rem; line-height: 1.15; }
+    .hero-stat span { display: block; margin-top: 4px; color: #d1e0d0; font-size: .72rem; }
+    .stamp { color: #c5d6c6; font-size: .77rem; }
+    nav {
+      position: sticky; top: 0; z-index: 20;
+      border-bottom: 1px solid rgba(23,54,45,.11);
+      background: rgba(255,254,250,.94); backdrop-filter: blur(12px);
+    }
+    .nav-inner {
+      display: flex; gap: 7px; overflow-x: auto; padding: 9px 0;
+      scrollbar-width: thin;
+    }
+    nav a {
+      flex: 0 0 auto; padding: 8px 12px; border-radius: 999px;
+      color: #465f54; font-size: .78rem; font-weight: 750; text-decoration: none;
+    }
+    nav a:hover, nav a:focus-visible { background: var(--forest-light); color: var(--forest); }
+    main { padding: 32px 0 54px; }
+    section { scroll-margin-top: 74px; margin: 0 0 37px; }
+    .section-head {
+      display: flex; align-items: end; justify-content: space-between; gap: 18px; margin-bottom: 13px;
+    }
+    .section-kicker { color: #527d54; }
+    h2 {
+      margin: 3px 0 0; font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.7rem, 3.2vw, 2.45rem); line-height: 1.1; font-weight: 600; letter-spacing: -.025em;
+    }
+    h3 { margin: 0 0 7px; font-size: 1.02rem; line-height: 1.3; }
+    h4 { margin: 0 0 5px; font-size: .91rem; }
+    p { margin: 0 0 10px; }
+    .lead { max-width: 980px; color: var(--muted); font-size: .96rem; }
+    .small { color: var(--muted); font-size: .8rem; }
+    .button {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      min-height: 40px; padding: 8px 13px; border: 1px solid var(--line); border-radius: 999px;
+      background: var(--surface); color: var(--ink); font-size: .78rem; font-weight: 750;
+      text-decoration: none; cursor: pointer;
+    }
+    .button:hover { border-color: #9db59f; background: #f4f8ef; }
+    .button-dark { border-color: var(--forest); background: var(--forest); color: white; }
+    .button-dark:hover { border-color: var(--forest-dark); background: var(--forest-dark); color: white; }
+    .map-intro {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; margin: 17px 0 13px;
+    }
+    .legend { display: flex; flex-wrap: wrap; gap: 7px; }
+    .legend-item {
+      display: inline-flex; align-items: center; gap: 7px; padding: 6px 9px;
+      border: 1px solid var(--line); border-radius: 999px; background: var(--surface);
+      color: #4a6155; font-size: .72rem; font-weight: 700;
+    }
+    .swatch { width: 17px; height: 0; border-top: 2px solid #47704d; }
+    .swatch.coord { border-top: 2px dashed #7b718d; }
+    .swatch.region { border-top: 2px dotted #bd8351; }
+    .map-hint { color: var(--muted); font-size: .75rem; }
+    .map-layout { display: grid; grid-template-columns: minmax(0, 1fr) 335px; align-items: start; gap: 18px; }
+    .map-board {
+      min-width: 0; padding: 20px; border: 1px solid #dfe5dc; border-radius: 22px;
+      background-color: rgba(255,254,250,.82);
+      background-image: radial-gradient(rgba(67,100,75,.12) .8px, transparent .8px);
+      background-size: 21px 21px;
+      box-shadow: var(--shadow);
+    }
+    .tier-block {
+      position: relative; padding: 15px; border: 1px solid rgba(151,174,151,.47);
+      border-radius: 17px; background: rgba(247,250,242,.85);
+    }
+    .tier-block + .tier-block { margin-top: 12px; }
+    .tier-label { margin-bottom: 10px; color: #6a7d6b; font-size: .65rem; letter-spacing: .12em; }
+    .node-row { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; }
+    .node-row.single { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+    .node {
+      display: block; width: 100%; min-width: 0; padding: 14px 15px 13px;
+      border: 1px solid #dce4da; border-top: 3px solid #88a475; border-radius: 13px;
+      background: var(--surface); color: var(--ink); text-align: left;
+      box-shadow: 0 7px 18px rgba(38,63,46,.055);
+      transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease;
+      cursor: pointer;
+    }
+    .node:hover, .node:focus-visible { transform: translateY(-2px); border-color: #a7bda0; box-shadow: 0 11px 23px rgba(38,63,46,.11); }
+    .node:focus-visible { outline: 3px solid #c8df81; outline-offset: 2px; }
+    .node.blue { border-top-color: #6c8ca0; }
+    .node.green { border-top-color: #74a071; }
+    .node.gold { border-top-color: #c19b59; }
+    .node.violet { border-top-color: #8d7ba0; }
+    .node.coral { border-top-color: #c27b61; }
+    .node.narrow { max-width: 650px; }
+    .node-meta {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-bottom: 7px; color: #728078; font-size: .61rem; font-weight: 850; letter-spacing: .11em; text-transform: uppercase;
+    }
+    .node-kicker { display: block; color: #738178; font-size: .63rem; font-weight: 800; letter-spacing: .1em; }
+    .node h3 { margin: 5px 0 4px; font-size: .98rem; }
+    .node .leader { display: block; color: #345b44; font-size: .9rem; font-weight: 800; line-height: 1.35; }
+    .node .role { display: block; margin-top: 2px; color: #64746b; font-size: .74rem; line-height: 1.35; }
+    .node .summary { display: block; margin-top: 8px; color: #576b5f; font-size: .76rem; line-height: 1.45; }
+    .open-label { display: inline-block; margin-top: 9px; color: #28644a; font-size: .7rem; font-weight: 800; }
+    .arrow-band {
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      min-height: 48px; color: #537653; text-align: center;
+    }
+    .arrow-band .arrow { color: #47704d; font-size: 1.35rem; font-weight: 800; line-height: 1; }
+    .arrow-band .arrow.coord { color: var(--violet); }
+    .arrow-band span { padding: 3px 9px; border: 1px solid rgba(151,174,151,.48); border-radius: 999px; background: rgba(255,254,250,.92); font-size: .68rem; font-weight: 750; }
+    .subordinate-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 9px; }
+    .subordinate-grid .node { min-height: 177px; padding: 12px; }
+    .subordinate-grid .node h3 { font-size: .87rem; }
+    .subordinate-grid .node .leader { font-size: .79rem; }
+    .subordinate-grid .node .role { font-size: .68rem; }
+    .subordinate-grid .node .summary { font-size: .7rem; }
+    .subordinate-grid .open-label { margin-top: 7px; font-size: .67rem; }
+    .dual-card { display: grid; grid-template-columns: minmax(0,1.1fr) minmax(0,.9fr); gap: 12px; }
+    .relation-note {
+      padding: 13px 15px; border-left: 3px dotted #bb8655; border-radius: 0 12px 12px 0;
+      background: #fbf5ea; color: #65573f; font-size: .78rem;
+    }
+    .relation-note b { color: #87603a; }
+    .data-rail { display: grid; gap: 12px; }
+    .rail-panel {
+      padding: 17px; border: 1px solid #dce4da; border-radius: 18px;
+      background: rgba(255,254,250,.93); box-shadow: var(--shadow);
+    }
+    .rail-title { display: flex; align-items: start; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .rail-title h3 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: 1.18rem; }
+    .period-tag {
+      flex: 0 0 auto; padding: 4px 7px; border-radius: 999px;
+      background: var(--forest-light); color: var(--forest); font-size: .62rem; font-weight: 850; letter-spacing: .04em;
+    }
+    .period-tag.partial { background: var(--gold-soft); color: #7d5a28; }
+    .kpi-main {
+      display: flex; align-items: end; justify-content: space-between; gap: 10px;
+      padding-bottom: 10px; border-bottom: 1px solid var(--line);
+    }
+    .kpi-main b { display: block; color: var(--forest); font-family: Georgia, "Times New Roman", serif; font-size: 2.05rem; line-height: 1; }
+    .kpi-main span { display: block; margin-top: 5px; color: var(--muted); font-size: .73rem; }
+    .delta { color: #416f4d; font-size: .76rem; font-weight: 850; text-align: right; }
+    .bar-chart { margin-top: 12px; }
+    .bar-row { display: grid; grid-template-columns: 39px minmax(0,1fr) 48px; align-items: center; gap: 7px; margin: 8px 0; color: #63726a; font-size: .69rem; }
+    .bar-track { height: 10px; overflow: hidden; border-radius: 999px; background: #e9eee7; }
+    .bar { height: 100%; border-radius: inherit; background: #719a65; }
+    .bar.current { background: #b9d65d; }
+    .bar-value { color: #40584a; font-weight: 800; text-align: right; }
+    .metric-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+    .metric-mini { padding: 10px; border-radius: 12px; background: #f0f4eb; }
+    .metric-mini.alt { background: #fbf3e5; }
+    .metric-mini b { display: block; color: #244b38; font-size: 1.1rem; line-height: 1.15; }
+    .metric-mini span { display: block; margin-top: 4px; color: #66756c; font-size: .66rem; line-height: 1.35; }
+    .zone-row { padding: 10px 0; border-top: 1px solid #e6e9e1; }
+    .zone-row:first-of-type { border-top: 0; }
+    .zone-row b { display: block; color: #314e3d; font-size: .83rem; }
+    .zone-row span { color: #64736a; font-size: .71rem; }
+    .caveat {
+      margin-top: 10px; padding: 10px 11px; border-radius: 11px;
+      background: #f9f4e9; color: #6a5a3f; font-size: .7rem; line-height: 1.45;
+    }
+    .rail-link { display: inline-block; margin-top: 9px; color: #28644a; font-size: .71rem; font-weight: 800; }
+    .insight-mini { padding: 13px 14px; border-left: 3px solid #8dac77; border-radius: 0 12px 12px 0; background: #f1f5eb; }
+    .insight-mini p { margin: 0; color: #506357; font-size: .78rem; }
+    .insight-mini strong { color: #214f39; }
+    .control-strip { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 9px; margin-top: 10px; }
+    .control-mini { padding: 11px 12px; border-radius: 12px; background: var(--blue-soft); color: #4d6270; font-size: .72rem; }
+    .control-mini:nth-child(2) { background: var(--violet-soft); color: #655873; }
+    .control-mini:nth-child(3) { background: var(--gold-soft); color: #76603d; }
+    .control-mini b { display: block; margin-bottom: 4px; color: var(--ink); font-size: .77rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; }
+    .analysis-card {
+      min-height: 177px; padding: 17px; border: 1px solid var(--line); border-radius: 16px;
+      background: var(--surface); box-shadow: 0 8px 22px rgba(29,58,44,.045);
+    }
+    .analysis-num {
+      display: grid; width: 30px; height: 30px; place-items: center; margin-bottom: 12px;
+      border-radius: 10px; background: var(--forest-light); color: var(--forest); font-size: .78rem; font-weight: 900;
+    }
+    .analysis-card p { margin: 0; color: #5e6f65; font-size: .82rem; }
+    .recommend {
+      display: flex; align-items: center; gap: 12px; margin-top: 13px; padding: 14px 16px;
+      border: 1px solid #d4dfca; border-radius: 14px; background: #edf4e6; color: #385b3d; font-size: .83rem;
+    }
+    .recommend b { color: #1d4b34; }
+    .moscow-grid { display: grid; grid-template-columns: minmax(0,1.15fr) minmax(0,.85fr); gap: 13px; }
+    .moscow-card {
+      padding: 20px; border: 1px solid #e7d8cb; border-top: 4px solid #c47b58; border-radius: 17px;
+      background: #fffaf6; box-shadow: var(--shadow);
+    }
+    .moscow-card h3 { margin-top: 8px; font-size: 1.15rem; }
+    .moscow-name { display: block; margin: 9px 0 3px; color: #754634; font-family: Georgia, "Times New Roman", serif; font-size: 1.45rem; line-height: 1.2; }
+    .moscow-role { color: #756456; font-size: .8rem; }
+    .moscow-card p { margin-top: 12px; color: #655d55; font-size: .85rem; }
+    .moscow-side { padding: 19px; border: 1px solid #dce4da; border-radius: 17px; background: var(--surface); }
+    .moscow-side p { margin-bottom: 8px; color: #5c6e63; font-size: .83rem; }
+    .source-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
+    .source-group { padding: 15px 16px; border: 1px solid var(--line); border-radius: 15px; background: var(--surface); }
+    .source-group h3 { color: #365b42; font-size: .88rem; }
+    .source-group ul { margin: 0; padding-left: 17px; }
+    .source-group li { margin: 7px 0; color: #607066; font-size: .76rem; line-height: 1.4; }
+    .source-group a { font-weight: 700; }
+    .method {
+      margin-top: 13px; padding: 12px 15px; border-radius: 12px;
+      background: #e9eee7; color: #596a5f; font-size: .75rem;
+    }
+    .footer { padding: 17px 0 29px; border-top: 1px solid var(--line); color: #78857e; font-size: .72rem; }
+    .footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 11px; }
+    dialog {
+      width: min(620px, calc(100% - 28px)); max-height: min(82vh, 760px); padding: 0;
+      border: 1px solid #dbe3d9; border-radius: 20px; background: var(--surface); color: var(--ink);
+      box-shadow: 0 24px 80px rgba(8,33,23,.28);
+    }
+    dialog::backdrop { background: rgba(12,35,27,.56); backdrop-filter: blur(3px); }
+    .dialog-top {
+      display: flex; align-items: start; justify-content: space-between; gap: 14px;
+      padding: 20px 21px 15px; border-bottom: 1px solid var(--line);
+      background: linear-gradient(120deg, #f3f7ed, #fffefa);
+    }
+    .dialog-top .node-kicker { margin-bottom: 5px; }
+    .dialog-top h2 { font-size: 1.55rem; }
+    .dialog-close {
+      flex: 0 0 auto; width: 38px; height: 38px; border: 1px solid #d9e1d7; border-radius: 50%;
+      background: white; color: var(--ink); font-size: 1.2rem; cursor: pointer;
+    }
+    .dialog-body { padding: 18px 21px 22px; }
+    .dialog-body .dialog-leader { margin-bottom: 9px; color: #315b40; font-weight: 850; }
+    .dialog-body p { color: #5b6d62; font-size: .89rem; }
+    .dialog-sources { display: grid; gap: 7px; margin-top: 14px; padding-top: 13px; border-top: 1px solid var(--line); }
+    .dialog-sources a { font-size: .8rem; font-weight: 750; }
+    @media (max-width: 1080px) {
+      .map-layout { grid-template-columns: minmax(0,1fr) 300px; gap: 12px; }
+      .map-board { padding: 14px; }
+      .subordinate-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+      .grid-3, .source-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    }
+    @media (max-width: 820px) {
+      .wrap { width: min(100% - 30px, 1320px); }
+      .map-layout { grid-template-columns: 1fr; }
+      .data-rail { grid-template-columns: repeat(2,minmax(0,1fr)); }
+      .data-rail .analysis-rail { grid-column: 1 / -1; }
+      .control-strip { grid-template-columns: 1fr; }
+      .subordinate-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+    }
+    @media (max-width: 620px) {
+      .wrap { width: calc(100% - 22px); }
+      .hero { padding: 35px 0 28px; }
+      .hero-bottom { align-items: start; flex-direction: column; }
+      .hero-stats { width: 100%; }
+      .hero-stat { flex: 1 1 28%; min-width: 95px; }
+      .section-head { align-items: start; flex-direction: column; }
+      .node-row, .dual-card, .moscow-grid { grid-template-columns: 1fr; }
+      .subordinate-grid, .data-rail, .grid-3, .source-grid { grid-template-columns: 1fr; }
+      .subordinate-grid .node { min-height: 0; padding: 14px; }
+      .tier-block { padding: 11px; }
+      .map-board { padding: 10px; border-radius: 16px; }
+      .map-intro { align-items: start; flex-direction: column; }
+      .metric-pair { grid-template-columns: 1fr 1fr; }
+      .control-strip { grid-template-columns: 1fr; }
+      .recommend { align-items: start; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition-duration: .01ms !important; }
+    }
+    @media print {
+      body { background: white; font-size: 10pt; }
+      nav, .print-button, .open-label { display: none !important; }
+      .hero { padding: 22px 0; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      .wrap { width: 100%; }
+      main { padding: 14px 0; }
+      section { margin-bottom: 20px; break-inside: avoid; }
+      .map-layout { grid-template-columns: 1fr 300px; }
+      .map-board, .rail-panel, .analysis-card, .moscow-card, .moscow-side, .source-group { box-shadow: none; break-inside: avoid; }
+      .map-board { background-color: white; }
+      a { color: inherit; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap hero-inner">
+      <div class="eyebrow">Интерактивная схема · государственное управление</div>
+      <h1>Минприроды России</h1>
+      <p class="dek">Кто задаёт экологическую политику, кто руководит пятью федеральными органами и как устроена связь с регионом — на примере Москвы.</p>
+      <div class="hero-bottom">
+        <div class="hero-stats" aria-label="Ключевые ориентиры схемы">
+          <div class="hero-stat"><b>5 органов</b><span>в координации министерства</span></div>
+          <div class="hero-stat"><b>7 ведомственных руководителей</b><span>министр, главы 5 органов и Москвы</span></div>
+          <div class="hero-stat"><b>2025 + 2026</b><span>годовой итог и оперативный срез</span></div>
+        </div>
+        <div class="stamp">Должности проверены на 14 декабря 2026 года · данные 2026 года помечены датой среза</div>
+      </div>
+    </div>
+  </header>
+
+  <nav aria-label="Разделы схемы">
+    <div class="wrap nav-inner">
+      <a href="#map">Карта управления</a>
+      <a href="#moscow">Москва</a>
+      <a href="#indicators">Показатели</a>
+      <a href="#analysis">Выводы</a>
+      <a href="#sources">Источники</a>
+    </div>
+  </nav>
+
+  <main class="wrap">
+    <section id="map">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">01 · Архитектура управления</div>
+          <h2>Кто задаёт курс и кто ведёт работу</h2>
+        </div>
+        <button class="button button-dark print-button" type="button" onclick="window.print()">Сохранить или распечатать</button>
+      </div>
+      <p class="lead">Кликни по карточке, чтобы увидеть роль руководителя, границы полномочий и официальные источники. Линии показывают разные отношения: руководство Правительства, координацию ведомств и связь федерального центра с регионом.</p>
+
+      <div class="map-intro">
+        <div class="legend" aria-label="Легенда связей">
+          <span class="legend-item"><i class="swatch"></i>ведение и координация</span>
+          <span class="legend-item"><i class="swatch coord"></i>кураторство и межведомственная связь</span>
+          <span class="legend-item"><i class="swatch region"></i>региональный уровень</span>
+        </div>
+        <div class="map-hint">Нажми на карточку руководителя — внутри есть описание и ссылки.</div>
+      </div>
+
+      <div class="map-layout">
+        <div class="map-board">
+          <div class="tier-block">
+            <div class="tier-label">Уровень 1 · Национальные цели</div>
+            <div class="node-row single">
+              <button class="node blue narrow" type="button" data-profile="president" aria-haspopup="dialog">
+                <span class="node-meta"><span>Президент Российской Федерации</span><span>01</span></span>
+                <span class="leader">Владимир Владимирович Путин</span>
+                <span class="role">Определяет национальные цели развития, в том числе экологическое благополучие.</span>
+                <span class="open-label">Открыть роль и источники ↗</span>
+              </button>
+            </div>
+          </div>
+
+      <div class="arrow-band">
+            <span class="arrow coord">⇣</span><span>национальные цели и стратегические ориентиры</span>
+          </div>
+
+          <div class="tier-block">
+            <div class="tier-label">Уровень 2 · Правительство и кураторство экологического блока</div>
+            <div class="node-row">
+              <button class="node blue" type="button" data-profile="government" aria-haspopup="dialog">
+                <span class="node-meta"><span>Правительство РФ</span><span>02</span></span>
+                <span class="leader">Михаил Владимирович Мишустин</span>
+                <span class="role">Председатель Правительства Российской Федерации</span>
+                <span class="summary">Правительство руководит деятельностью Минприроды как федерального органа исполнительной власти.</span>
+                <span class="open-label">Открыть роль и источники ↗</span>
+              </button>
+              <button class="node violet" type="button" data-profile="patrushev" aria-haspopup="dialog">
+                <span class="node-meta"><span>Кураторство отрасли</span><span>02a</span></span>
+                <span class="leader">Дмитрий Николаевич Патрушев</span>
+                <span class="role">Заместитель Председателя Правительства РФ</span>
+                <span class="summary">Курирует национальный проект «Экологическое благополучие».</span>
+                <span class="open-label">Открыть роль и источники ↗</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="arrow-band">
+            <span class="arrow">↓</span><span>Правительство руководит министерством · вице-премьер курирует национальный проект</span><span class="arrow coord">↙</span>
+          </div>
+
+          <div class="tier-block">
+            <div class="tier-label">Уровень 3 · Федеральный орган исполнительной власти</div>
+            <div class="node-row single">
+              <button class="node green narrow" type="button" data-profile="ministry" aria-haspopup="dialog">
+                <span class="node-meta"><span>Центральное звено системы</span><span>03</span></span>
+                <h3>Министерство природных ресурсов и экологии Российской Федерации</h3>
+                <span class="leader">Министр — Александр Александрович Козлов</span>
+                <span class="role">Вырабатывает государственную политику и нормативное регулирование.</span>
+                <span class="summary">Ключевые направления: охрана окружающей среды, леса, вода, недра, погода и климат, особо охраняемые природные территории.</span>
+                <span class="open-label">Открыть полномочия и источники ↗</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="arrow-band">
+            <span class="arrow">↓</span><span>пять подведомственных служб и агентств · координация и контроль по положению о министерстве</span>
+          </div>
+
+          <div class="tier-block">
+            <div class="tier-label">Уровень 4 · Руководители федеральных служб и агентств</div>
+            <div class="subordinate-grid">
+              <button class="node green" type="button" data-profile="rpn" aria-haspopup="dialog">
+                <span class="node-meta"><span>Экологический надзор</span><span>04.1</span></span>
+                <h3>Росприроднадзор</h3>
+                <span class="leader">Светлана Геннадьевна Радионова</span>
+                <span class="role">Руководитель службы</span>
+                <span class="summary">Федеральный экологический контроль и надзор; разрешительная работа по КЭР.</span>
+                <span class="open-label">Профиль и источники ↗</span>
+              </button>
+              <button class="node blue" type="button" data-profile="hydromet" aria-haspopup="dialog">
+                <span class="node-meta"><span>Погода и мониторинг</span><span>04.2</span></span>
+                <h3>Росгидромет</h3>
+                <span class="leader">Игорь Анатольевич Шумаков</span>
+                <span class="role">Руководитель службы</span>
+                <span class="summary">Гидрометеорологические прогнозы, наблюдательная сеть и мониторинг загрязнения.</span>
+                <span class="open-label">Профиль и источники ↗</span>
+              </button>
+              <button class="node green" type="button" data-profile="forest" aria-haspopup="dialog">
+                <span class="node-meta"><span>Леса</span><span>04.3</span></span>
+                <h3>Рослесхоз</h3>
+                <span class="leader">Иван Васильевич Советников</span>
+                <span class="role">Руководитель агентства</span>
+                <span class="summary">Федеральная политика лесного хозяйства, охрана лесов, пожарная защита и восстановление.</span>
+                <span class="open-label">Профиль и источники ↗</span>
+              </button>
+              <button class="node blue" type="button" data-profile="water" aria-haspopup="dialog">
+                <span class="node-meta"><span>Водные ресурсы</span><span>04.4</span></span>
+                <h3>Росводресурсы</h3>
+                <span class="leader">Дмитрий Михайлович Кириллов</span>
+                <span class="role">Руководитель агентства</span>
+                <span class="summary">Управление федеральными водными ресурсами и водохозяйственными задачами.</span>
+                <span class="open-label">Профиль и источники ↗</span>
+              </button>
+              <button class="node gold" type="button" data-profile="subsoil" aria-haspopup="dialog">
+                <span class="node-meta"><span>Недра и геология</span><span>04.5</span></span>
+                <h3>Роснедра</h3>
+                <span class="leader">Олег Владимирович Казанов</span>
+                <span class="role">Руководитель агентства</span>
+                <span class="summary">Геологическое изучение и воспроизводство минерально-сырьевой базы.</span>
+                <span class="open-label">Профиль и источники ↗</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="arrow-band">
+            <span class="arrow coord">⇣</span><span>реализация полномочий и контроль по разграниченной компетенции</span><span class="arrow coord">⇣</span>
+          </div>
+
+          <div class="tier-block">
+            <div class="tier-label">Уровень 5 · Региональный контур на примере Москвы</div>
+            <div class="dual-card">
+              <button class="node coral" type="button" data-profile="moscow" aria-haspopup="dialog">
+                <span class="node-meta"><span>Город федерального значения</span><span>05</span></span>
+                <h3>Департамент природопользования и охраны окружающей среды города Москвы</h3>
+                <span class="leader">Руководитель — Юлия Валерьевна Урожаева</span>
+                <span class="role">Городской орган исполнительной власти</span>
+                <span class="summary">Работает с природными территориями и региональными экологическими задачами Москвы.</span>
+                <span class="open-label">Профиль и границы полномочий ↗</span>
+              </button>
+              <div class="relation-note">
+                <b>Граница важна.</b> Федеральный экологический контроль за федеральными объектами ведёт Росприроднадзор. Московский департамент осуществляет региональный контроль в пределах городской компетенции. Это взаимодействие разных уровней, а не подчинение департамента министерству.
+              </div>
+            </div>
+          </div>
+
+          <div class="tier-block">
+            <div class="tier-label">Контроль, закон и общественное участие</div>
+            <div class="control-strip">
+              <div class="control-mini"><b>Федеральное Собрание</b>Законы, бюджет и парламентский контроль.</div>
+              <div class="control-mini"><b>Счётная палата РФ</b>Внешний аудит использования федеральных средств.</div>
+              <div class="control-mini"><b>Общественный совет</b>Обсуждение инициатив и рекомендации при министерстве.</div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="data-rail" aria-label="Ключевые показатели">
+          <div class="rail-panel" id="indicators">
+            <div class="rail-title">
+              <h3>Годовые показатели</h3>
+              <span class="period-tag">2025 · полный год</span>
+            </div>
+            <div class="kpi-main">
+              <div><b>4,3 млн га</b><span>площадь лесных земель, пройденная огнём</span></div>
+              <div class="delta">−48%<br>к 2024 г.</div>
+            </div>
+            <div class="bar-chart" role="img" aria-label="Площадь лесных пожаров: 8,3 миллиона гектаров в 2024 году и 4,3 миллиона гектаров в 2025 году">
+              <div class="bar-row"><span>2024</span><div class="bar-track"><div class="bar" style="width:100%"></div></div><span class="bar-value">8,3 млн</span></div>
+              <div class="bar-row"><span>2025</span><div class="bar-track"><div class="bar current" style="width:52%"></div></div><span class="bar-value">4,3 млн</span></div>
+            </div>
+            <div class="metric-pair">
+              <div class="metric-mini"><b>6,8 тыс.</b><span>лесных пожаров в 2025 году</span></div>
+              <div class="metric-mini alt"><b>4,7 млн га</b><span>целевой предел, указанный Рослесхозом на 2025 год</span></div>
+            </div>
+            <a class="rail-link" href="#sources">Проверить годовой источник ↓</a>
+          </div>
+
+          <div class="rail-panel">
+            <div class="rail-title">
+              <h3>Экологический надзор</h3>
+              <span class="period-tag">2025 · полный год</span>
+            </div>
+            <div class="metric-pair">
+              <div class="metric-mini"><b>2 307</b><span>заявок на комплексное экологическое разрешение (КЭР)</span></div>
+              <div class="metric-mini alt"><b>1 129</b><span>КЭР выдано, включая полностью пересмотренные</span></div>
+            </div>
+            <div class="caveat">Из них 54 КЭР относятся к объектам из установленного перечня. Это показатель разрешительной работы Росприроднадзора, а не число проверок.</div>
+            <a class="rail-link" href="#rpn-report">Проверить годовой доклад Росприроднадзора ↓</a>
+          </div>
+
+          <div class="rail-panel">
+            <div class="rail-title">
+              <h3>Оперативный срез</h3>
+              <span class="period-tag partial">2026 · на 27.11</span>
+            </div>
+            <div class="zone-row">
+              <b>Активная зона тушения</b>
+              <span>7 тыс. пожаров · 3,6 млн га с начала года</span>
+            </div>
+            <div class="zone-row">
+              <b>Зоны контроля</b>
+              <span>1,5 тыс. пожаров · 2,8 млн га с начала года</span>
+            </div>
+            <div class="caveat">Это оперативные данные на указанную дату, а не итог календарного 2026 года. Зоны контроля и активного тушения разделены по режиму работ; площади не нужно напрямую складывать или сравнивать с годовым итогом 2025 года.</div>
+            <a class="rail-link" href="#sources">Проверить оперативный источник ↓</a>
+          </div>
+
+          <div class="rail-panel analysis-rail">
+            <div class="rail-title"><h3>Как читать эти числа</h3><span aria-hidden="true">↗</span></div>
+            <div class="insight-mini">
+              <p><strong>В 2025 году общая площадь пожаров снизилась почти вдвое.</strong> Для управленческого вывода важно отдельно смотреть на сезон, удалённость территорий и долю пожаров в зонах контроля.</p>
+            </div>
+            <div class="caveat">Одна цифра не оценивает работу всей системы: леса, вода, недра, метеонаблюдения и экологический надзор имеют разные показатели и разные органы-исполнители.</div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="moscow">
+      <div class="section-head">
+        <div><div class="section-kicker">02 · Региональный уровень</div><h2>Москва: где заканчивается федеральная вертикаль</h2></div>
+      </div>
+      <p class="lead">Москва — субъект РФ и город федерального значения. Минприроды координирует федеральные органы, а московский департамент входит в систему исполнительной власти города. Уровни работают по разграниченной компетенции и обмениваются данными.</p>
+      <div class="moscow-grid">
+        <article class="moscow-card">
+          <span class="node-kicker">ГОРОДСКОЙ ОРГАН · ДОЛЖНОСТЬ НА 07.12.2026</span>
+          <span class="moscow-name">Юлия Валерьевна Урожаева</span>
+          <span class="moscow-role">Руководитель Департамента природопользования и охраны окружающей среды города Москвы</span>
+          <p>Городской контур охватывает природные территории, озеленение и экологический контроль в границах полномочий Москвы. Официальный московский доклад прямо отделяет региональный контроль от объектов федерального надзора.</p>
+          <a href="#sources">Открыть источники по Москве ↓</a>
+        </article>
+        <article class="moscow-side">
+          <h3>Распределение работы</h3>
+          <p><b>Росприроднадзор:</b> федеральный экологический надзор и объекты федеральной компетенции.</p>
+          <p><b>Департамент Москвы:</b> региональный контроль, природные территории и городские природоохранные задачи.</p>
+          <p><b>Муниципальный уровень:</b> местные программы и благоустройство в рамках полномочий города и муниципальных органов.</p>
+          <div class="caveat">Федеральный, региональный и муниципальный уровни не показаны как одна цепочка подчинения: между ними распределены собственные полномочия и рабочее взаимодействие.</div>
+        </article>
+      </div>
+    </section>
+
+    <section id="analysis">
+      <div class="section-head">
+        <div><div class="section-kicker">03 · Короткий аналитический вывод</div><h2>Где в этой системе ключевая управленческая задача</h2></div>
+      </div>
+      <div class="grid-3">
+        <article class="analysis-card">
+          <div class="analysis-num">01</div>
+          <h3>Много ресурсов — одна координация</h3>
+          <p>Министерство формирует общие правила, а пять разных органов ведут свои направления. Результат зависит от того, как согласуются природоохранный надзор, погода и мониторинг, леса, вода и недра.</p>
+        </article>
+        <article class="analysis-card">
+          <div class="analysis-num">02</div>
+          <h3>Пожары требуют раздельного учёта</h3>
+          <p>Падение площади в 2025 году — позитивный годовой итог. Данные 2026 года на 27 ноября показывают иной срез и разные режимы тушения; окончательное сравнение корректно делать после публикации сопоставимых годовых итогов.</p>
+        </article>
+        <article class="analysis-card">
+          <div class="analysis-num">03</div>
+          <h3>На местах важны границы полномочий</h3>
+          <p>В Москве федеральные и городские органы контролируют разные категории объектов. Чёткое распределение ответственности помогает не терять обращения между федеральным надзором и городской администрацией.</p>
+        </article>
+      </div>
+      <div class="recommend"><span aria-hidden="true">✦</span><span><b>Практический вывод:</b> усилить раннее обнаружение пожаров и обмен данными между Росгидрометом, Рослесхозом и регионами, сохраняя раздельный учёт федеральных и региональных полномочий.</span></div>
+    </section>
+
+    <section id="sources">
+      <div class="section-head">
+        <div><div class="section-kicker">04 · Проверяемые первоисточники</div><h2>Откуда взяты роли, связи и цифры</h2></div>
+      </div>
+      <p class="lead">Сначала использованы нормативные акты и страницы самих ведомств. Для должностей взяты актуальные страницы руководства и сообщения 2026 года; годовые показатели сверены с докладом Росприроднадзора и публикациями Рослесхоза, оперативные значения снабжены датой среза.</p>
+      <div class="source-grid">
+        <article class="source-group">
+          <h3>Структура и руководство</h3>
+          <ul>
+            <li><a href="https://www.consultant.ru/document/cons_doc_LAW_198739/182b67307dd264d0b98c5abcd4cb2c6bd271e4c9/" target="_blank" rel="noopener">Положение о Минприроды: функции и пять подведомственных органов</a></li>
+            <li><a href="https://government.ru/gov/persons/151/" target="_blank" rel="noopener">Правительство России: Михаил Мишустин</a></li>
+            <li><a href="https://static.government.ru/media/files/ZsnFICpxWknEXeTfQdmcFHNei2FhcR0A.pdf#page=123" target="_blank" rel="noopener">Правительство России: показатели наццели «Экологическое благополучие» и куратор</a></li>
+            <li><a href="https://rosnedra.gov.ru/press/nedropolzovanie-v-smi/aleksandr-kozlov-v-2026-godu-investitsii-v-geologorazvedku-prevysili-400-milliardov-rubley/" target="_blank" rel="noopener">Минприроды: Александр Козлов как действующий министр, сообщение от 03.12.2026</a></li>
+          </ul>
+        </article>
+        <article class="source-group">
+          <h3>Федеральные органы</h3>
+          <ul>
+            <li><a href="https://rpn.gov.ru/about/management/" target="_blank" rel="noopener">Росприроднадзор: руководитель и служба</a></li>
+            <li><a href="https://www.meteorf.gov.ru/about/structure/direction/" target="_blank" rel="noopener">Росгидромет: руководство</a></li>
+            <li><a href="https://rosleshoz.gov.ru/agency/management/" target="_blank" rel="noopener">Рослесхоз: руководство, обновлено 03.08.2026</a></li>
+            <li><a href="https://voda.gov.ru/press-tsenter/news/federalnye/561870/" target="_blank" rel="noopener">Росводресурсы: руководитель Дмитрий Кириллов, сообщение от 10.12.2026</a></li>
+            <li><a href="https://rosnedra.gov.ru/about/head/" target="_blank" rel="noopener">Роснедра: Олег Казанов, руководитель агентства</a></li>
+          </ul>
+        </article>
+        <article class="source-group">
+          <h3>Москва и показатели</h3>
+          <ul>
+            <li><a href="https://www.mos.ru/upload/documents/docs/Grafik_priema.pdf#page=5" target="_blank" rel="noopener">Правительство Москвы: график приёма руководителей, Ю. В. Урожаева, декабрь 2026</a></li>
+            <li><a href="https://www.mos.ru/upload/content/files/ce91e7d457ac339d0b3ceb1fd881298e/DokladosostoniiokryjausheisredivgorodeMokvev2024gody.pdf#page=167" target="_blank" rel="noopener">Госдоклад Москвы об окружающей среде: разделение федерального и регионального контроля</a></li>
+            <li id="rpn-report"><a href="https://rpn.gov.ru/upload/iblock/f26/3av1fsip4w6kyuuylv3v6yo9mo81wm83/Doklad_2025.pdf#page=38" target="_blank" rel="noopener">Росприроднадзор: доклад за 2025 год, заявки и выданные КЭР (с. 38)</a></li>
+            <li><a href="https://rosleshoz.gov.ru/news/federal/dmitriy-patrushev-podvel-itogi-raboty-lesnogo-khozyaystva-rossiyskoy-federatsii-v-2025-godu/" target="_blank" rel="noopener">Рослесхоз: итоги работы лесного хозяйства за 2025 год</a></li>
+            <li><a href="https://rosleshoz.gov.ru/news/federal/rosleskhoz-slazhennaya-rabota-federalnykh-i-regionalnykh-vlastey-pozvolila-sokratit-ploshchadi-lesnykh-pozharov-v-2025-godu/" target="_blank" rel="noopener">Рослесхоз: итоги сезона 2025 года</a></li>
+            <li><a href="https://rosleshoz.gov.ru/opendata/" target="_blank" rel="noopener">Рослесхоз: открытые данные за 2025 год</a></li>
+            <li><a href="https://rosleshoz.gov.ru/news/federal/rukovoditel-rosleskhoza-ivan-sovetnikov-dolozhil-senatoram-o-razvitii-lesnogo-khozyaystva/" target="_blank" rel="noopener">Рослесхоз: оперативный срез 2026 года, сообщение от 27.11.2026</a></li>
+            <li><a href="https://www.kommersant.ru/doc/9094953" target="_blank" rel="noopener">Коммерсантъ: независимое сообщение о данных сезона и различии зон, 11.11.2026</a></li>
+          </ul>
+        </article>
+      </div>
+      <div class="method">Метод чтения статистики: 2025 год показан как завершённый годовой итог. Значения 2026 года привязаны к 27 ноября 2026 года; это оперативный срез. Показатели по активной зоне тушения и зонам контроля оставлены раздельно, чтобы не создавать ложное прямое сравнение.</div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <span>Интерактивная схема государственного управления в области природных ресурсов и экологии</span>
+      <span>Срез сведений: 14.12.2026</span>
+    </div>
+  </footer>
+
+  <dialog id="profileDialog" aria-labelledby="dialogTitle">
+    <div class="dialog-top">
+      <div><span class="node-kicker" id="dialogKicker"></span><h2 id="dialogTitle"></h2></div>
+      <button class="dialog-close" type="button" aria-label="Закрыть окно">×</button>
+    </div>
+    <div class="dialog-body" id="dialogBody"></div>
+  </dialog>
+
+  <script>
+    const profiles = {
+      president: {
+        kicker: "Уровень 1 · национальные цели",
+        title: "Президент Российской Федерации",
+        leader: "Владимир Владимирович Путин",
+        body: "Президент определяет основы внутренней и внешней политики и национальные цели развития. Для темы схемы важна национальная цель «Экологическое благополучие»: она задаёт общие ориентиры для федеральных органов и регионов. Это стратегический уровень, а не управление повседневной работой министерства.",
+        links: [
+          ["Президент России: официальный сайт", "https://kremlin.ru/structure/president"],
+          ["Национальные цели и показатели «Экологического благополучия»", "https://static.government.ru/media/files/ZsnFICpxWknEXeTfQdmcFHNei2FhcR0A.pdf#page=123"]
+        ]
+      },
+      government: {
+        kicker: "Уровень 2 · Правительство России",
+        title: "Председатель Правительства РФ",
+        leader: "Михаил Владимирович Мишустин",
+        body: "Правительство руководит деятельностью федеральных министерств и утверждает положения о них. Минприроды — федеральный орган исполнительной власти в системе Правительства. На схеме это прямая линия организационного руководства.",
+        links: [
+          ["Правительство России: Михаил Мишустин", "https://government.ru/gov/persons/151/"],
+          ["Положение о Минприроды России", "https://www.consultant.ru/document/cons_doc_LAW_198739/182b67307dd264d0b98c5abcd4cb2c6bd271e4c9/"]
+        ]
+      },
+      patrushev: {
+        kicker: "Уровень 2 · кураторство отрасли",
+        title: "Заместитель Председателя Правительства РФ",
+        leader: "Дмитрий Николаевич Патрушев",
+        body: "Дмитрий Патрушев курирует национальный проект «Экологическое благополучие». В официальной таблице показателей Правительства он указан ответственным вице-премьером по целям проекта. Его кураторство показывает межведомственную координацию, а не отдельную службу внутри Минприроды.",
+        links: [
+          ["Правительство России: показатели наццели и ответственный вице-премьер", "https://static.government.ru/media/files/ZsnFICpxWknEXeTfQdmcFHNei2FhcR0A.pdf#page=123"],
+          ["Правительство России: материалы о Дмитрии Патрушеве", "https://government.ru/"]
+        ]
+      },
+      ministry: {
+        kicker: "Уровень 3 · федеральный орган исполнительной власти",
+        title: "Министерство природных ресурсов и экологии РФ",
+        leader: "Министр — Александр Александрович Козлов",
+        body: "Минприроды вырабатывает государственную политику и нормативное регулирование в сфере природных ресурсов и охраны окружающей среды. Министерство координирует и контролирует деятельность Росприроднадзора, Росгидромета, Рослесхоза, Росводресурсов и Роснедр. Их руководители и предметные полномочия раскрыты в следующих карточках.",
+        links: [
+          ["Положение о Министерстве: функции и подведомственные органы", "https://www.consultant.ru/document/cons_doc_LAW_198739/182b67307dd264d0b98c5abcd4cb2c6bd271e4c9/"],
+          ["Александр Козлов в сообщении от 03.12.2026 как министр природных ресурсов и экологии", "https://rosnedra.gov.ru/press/nedropolzovanie-v-smi/aleksandr-kozlov-v-2026-godu-investitsii-v-geologorazvedku-prevysili-400-milliardov-rubley/"],
+          ["Официальные материалы Минприроды России", "https://www.mnr.gov.ru/"]
+        ]
+      },
+      rpn: {
+        kicker: "Уровень 4 · федеральная служба",
+        title: "Росприроднадзор",
+        leader: "Светлана Геннадьевна Радионова",
+        body: "Руководитель Федеральной службы по надзору в сфере природопользования. Служба осуществляет федеральный государственный экологический контроль и надзор и ведёт ряд разрешительных процедур, включая комплексные экологические разрешения. Руководитель назначается Правительством в порядке, установленном положением о службе.",
+        links: [
+          ["Руководитель Росприроднадзора", "https://rpn.gov.ru/about/management/"],
+          ["Положение о Росприроднадзоре", "https://rpn.gov.ru/about/intro/"],
+          ["Доклад Росприроднадзора за 2025 год: итоги по КЭР", "https://rpn.gov.ru/upload/iblock/f26/3av1fsip4w6kyuuylv3v6yo9mo81wm83/Doklad_2025.pdf#page=38"],
+          ["Сообщение Росприроднадзора с участием Светланы Радионовой, ноябрь 2026", "https://rpn.gov.ru/press/news/svetlana_radionova_trebovaniya_ekologicheskogo_zakonodatelstva_dolzhny_vypolnyatsya_a_ne_otkladyvats/"]
+        ]
+      },
+      hydromet: {
+        kicker: "Уровень 4 · федеральная служба",
+        title: "Росгидромет",
+        leader: "Игорь Анатольевич Шумаков",
+        body: "Федеральная служба по гидрометеорологии и мониторингу окружающей среды обеспечивает гидрометеорологические прогнозы, работу государственной наблюдательной сети и мониторинг окружающей среды. Данные службы важны для оценки рисков засух, паводков, загрязнения и лесных пожаров.",
+        links: [
+          ["Руководство Росгидромета", "https://www.meteorf.gov.ru/about/structure/direction/"],
+          ["Структура Росгидромета и наблюдательная сеть", "https://www.meteorf.gov.ru/about/structure/"],
+          ["Итоговая коллегия Росгидромета: работа в 2025 и задачи 2026", "https://www.meteorf.gov.ru/about/coordination/377/final/42852/"]
+        ]
+      },
+      forest: {
+        kicker: "Уровень 4 · федеральное агентство",
+        title: "Рослесхоз",
+        leader: "Иван Васильевич Советников",
+        body: "Федеральное агентство лесного хозяйства ведёт государственное управление лесным хозяйством: охрану и защиту лесов, лесное воспроизводство, надзор и координацию работы регионов в пределах федеральной компетенции. Руководство Рослесхоза публикует сведения о руководителе и заместителях.",
+        links: [
+          ["Руководство Рослесхоза, страница изменена 03.08.2026", "https://rosleshoz.gov.ru/agency/management/"],
+          ["Итоги работы лесного хозяйства и сезон 2025 года", "https://rosleshoz.gov.ru/news/federal/rosleskhoz-slazhennaya-rabota-federalnykh-i-regionalnykh-vlastey-pozvolila-sokratit-ploshchadi-lesnykh-pozharov-v-2025-godu/"],
+          ["Доклад руководителя Рослесхоза Совету Федерации, 27.11.2026", "https://rosleshoz.gov.ru/news/federal/rukovoditel-rosleskhoza-ivan-sovetnikov-dolozhil-senatoram-o-razvitii-lesnogo-khozyaystva/"]
+        ]
+      },
+      water: {
+        kicker: "Уровень 4 · федеральное агентство",
+        title: "Росводресурсы",
+        leader: "Дмитрий Михайлович Кириллов",
+        body: "Федеральное агентство водных ресурсов управляет использованием и охраной водных объектов федерального значения и реализует водохозяйственные мероприятия. В работе важны бассейновый подход, водоснабжение, состояние гидротехнических сооружений и восстановление водных экосистем.",
+        links: [
+          ["Официальное сообщение Росводресурсов о руководителе Дмитрии Кириллове, 10.12.2026", "https://voda.gov.ru/press-tsenter/news/federalnye/561870/"],
+          ["Положение и полномочия Росводресурсов", "https://voda.gov.ru/favr/agency/reglament/"],
+          ["Росводресурсы о задачах водного хозяйства, 29.09.2026", "https://voda.gov.ru/press-tsenter/news/federalnye/561743/"]
+        ]
+      },
+      subsoil: {
+        kicker: "Уровень 4 · федеральное агентство",
+        title: "Роснедра",
+        leader: "Олег Владимирович Казанов",
+        body: "Федеральное агентство по недропользованию организует геологическое изучение недр, воспроизводство минерально-сырьевой базы и предоставление прав пользования участками недр в пределах компетенции. Олег Казанов назначен руководителем распоряжением Правительства в октябре 2024 года; агентство подтверждало эту должность в материалах 2026 года.",
+        links: [
+          ["Руководитель Роснедр: должность и назначение", "https://rosnedra.gov.ru/about/head/"],
+          ["Роснедра: сообщение о работе Олега Казанова в 2026 году", "https://rosnedra.gov.ru/press/news/v-moskve-proshlo-plenarnoe-zasedanie-rossiysko-mozambikskoy-mezhpravkomissii/"],
+          ["Положение о Минприроды и связь с Роснедрами", "https://www.consultant.ru/document/cons_doc_LAW_198739/182b67307dd264d0b98c5abcd4cb2c6bd271e4c9/"]
+        ]
+      },
+      moscow: {
+        kicker: "Уровень 5 · субъект РФ и город",
+        title: "Департамент природопользования и охраны окружающей среды Москвы",
+        leader: "Руководитель — Юлия Валерьевна Урожаева",
+        body: "Департамент — орган исполнительной власти города Москвы, а не подразделение Минприроды. Его региональные полномочия распространяются на городские природные территории и объекты, отнесённые к ведению Москвы. Государственный доклад Москвы указывает, что городская экологическая инспекция не подменяет федеральный контроль за объектами федерального надзора.",
+        links: [
+          ["Правительство Москвы: график личного приёма руководителей, 07.12.2026", "https://www.mos.ru/upload/documents/docs/Grafik_priema.pdf#page=5"],
+          ["Государственный доклад Москвы об окружающей среде: федеральный и региональный контроль", "https://www.mos.ru/upload/content/files/ce91e7d457ac339d0b3ceb1fd881298e/DokladosostoniiokryjausheisredivgorodeMokvev2024gody.pdf#page=167"]
+        ]
+      }
+    };
+
+    const dialog = document.getElementById("profileDialog");
+    const dialogTitle = document.getElementById("dialogTitle");
+    const dialogKicker = document.getElementById("dialogKicker");
+    const dialogBody = document.getElementById("dialogBody");
+    const closeButton = dialog.querySelector(".dialog-close");
+
+    function openProfile(key) {
+      const profile = profiles[key];
+      if (!profile) return;
+      dialogKicker.textContent = profile.kicker;
+      dialogTitle.textContent = profile.title;
+      dialogBody.innerHTML = "";
+      const leader = document.createElement("div");
+      leader.className = "dialog-leader";
+      leader.textContent = profile.leader;
+      const body = document.createElement("p");
+      body.textContent = profile.body;
+      const sourceWrap = document.createElement("div");
+      sourceWrap.className = "dialog-sources";
+      profile.links.forEach(function (item) {
+        const link = document.createElement("a");
+        link.href = item[1];
+        link.target = "_blank";
+        link.rel = "noopener";
+        link.textContent = item[0] + " ↗";
+        sourceWrap.appendChild(link);
+      });
+      dialogBody.append(leader, body, sourceWrap);
+      dialog.showModal();
+    }
+
+    document.querySelectorAll("[data-profile]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        openProfile(button.dataset.profile);
+      });
+    });
+    closeButton.addEventListener("click", function () { dialog.close(); });
+    dialog.addEventListener("click", function (event) {
+      if (event.target === dialog) dialog.close();
+    });
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && dialog.open) dialog.close();
+    });
+  </script>
+</body>
+</html>
