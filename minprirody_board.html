@@ -367,6 +367,66 @@
       .map-board { background-color: white; }
       a { color: inherit; }
     }
+
+    /* Diagram-first canvas: the hierarchy and indicators form one connected map. */
+    body { background: #e9eee8; }
+    .wrap { width: min(1760px, calc(100% - 32px)); }
+    .hero { padding: 16px 0 15px; }
+    .hero-inner { display: grid; grid-template-columns: 1fr; align-items: start; gap: 0; }
+    .eyebrow { margin-bottom: 4px; font-size: .64rem; }
+    h1 { margin: 0; font-size: clamp(1.8rem, 2.7vw, 2.55rem); }
+    .dek { margin: 5px 0 0; max-width: 930px; font-size: .88rem; }
+    .hero-bottom, nav { display: none !important; }
+    main { padding: 12px 0 24px; }
+    #map { margin: 0; scroll-margin-top: 12px; }
+    #map > .section-head, #map > .lead { display: none !important; }
+    .map-intro { margin: 0 0 10px; padding: 10px 13px; border: 1px solid #d5ded4; border-radius: 14px; background: rgba(255,254,250,.94); box-shadow: none; }
+    .legend { gap: 7px 12px; }
+    .legend-item { font-size: .65rem; }
+    .map-hint { font-size: .68rem; font-weight: 750; }
+    .map-layout { grid-template-columns: minmax(0,1fr) 315px; align-items: start; gap: 12px; }
+    .map-board { padding: 14px; border: 1px solid #d2dcd1; border-radius: 20px; background-color: #f7faf6; background-image: radial-gradient(#cbd6cc 1px, transparent 1px); background-size: 19px 19px; box-shadow: none; }
+    .tier-block { padding: 12px; border: 1px solid #d4ded4; border-radius: 15px; background: rgba(255,254,250,.94); box-shadow: 0 4px 12px rgba(29,58,44,.035); }
+    .tier-block + .tier-block { margin-top: 8px; }
+    .tier-label { margin-bottom: 8px; color: #64766a; font-size: .62rem; }
+    .node-row { gap: 10px; }
+    .arrow-band { margin: 7px 0; }
+    .arrow-band span { font-size: .63rem; }
+    .subordinate-grid { grid-template-columns: repeat(5, minmax(0,1fr)); gap: 7px; }
+    .subordinate-grid .node { min-height: 195px; padding: 10px 9px; }
+    .subordinate-grid .node h3 { font-size: .78rem; }
+    .subordinate-grid .node .leader { font-size: .72rem; }
+    .subordinate-grid .node .role, .subordinate-grid .node .summary { font-size: .64rem; }
+    .subordinate-grid .open-label { font-size: .6rem; }
+    .data-rail { position: sticky; top: 10px; gap: 10px; }
+    .rail-panel { padding: 14px; border: 1px solid #d7dfd6; border-radius: 16px; box-shadow: 0 5px 16px rgba(29,58,44,.045); }
+    .rail-title h3 { font-size: .88rem; }
+    .rail-link { font-size: .68rem; }
+    #moscow, #analysis, #sources, .footer { display: none !important; }
+    @media (max-width: 1180px) {
+      .map-layout { grid-template-columns: minmax(0,1fr) 285px; gap: 10px; }
+      .subordinate-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+      .subordinate-grid .node { min-height: 175px; }
+    }
+    @media (max-width: 820px) {
+      .wrap { width: min(calc(100% - 22px), 760px); }
+      .hero-inner { grid-template-columns: 1fr; }
+      .map-layout { grid-template-columns: 1fr; }
+      .data-rail { position: static; grid-template-columns: repeat(2,minmax(0,1fr)); }
+      .data-rail .analysis-rail { grid-column: 1 / -1; }
+      .subordinate-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+    }
+    @media (max-width: 620px) {
+      .hero { padding: 14px 0; }
+      .dek { font-size: .8rem; }
+      .map-intro { align-items: flex-start; }
+      .map-layout { grid-template-columns: 1fr; }
+      .subordinate-grid, .data-rail { grid-template-columns: 1fr; }
+      .subordinate-grid .node { min-height: 0; padding: 12px; }
+      .data-rail .analysis-rail { grid-column: auto; }
+      .map-board { padding: 9px; border-radius: 15px; }
+      .tier-block { padding: 9px; }
+    }
   </style>
 </head>
 <body>
@@ -571,7 +631,7 @@
               <div class="metric-mini"><b>6,8 тыс.</b><span>лесных пожаров в 2025 году</span></div>
               <div class="metric-mini alt"><b>4,7 млн га</b><span>целевой предел, указанный Рослесхозом на 2025 год</span></div>
             </div>
-            <a class="rail-link" href="#sources">Проверить годовой источник ↓</a>
+            <a class="rail-link" href="https://rosleshoz.gov.ru/news/federal/dmitriy-patrushev-podvel-itogi-raboty-lesnogo-khozyaystva-rossiyskoy-federatsii-v-2025-godu/" target="_blank" rel="noopener">Источник Рослесхоза ↗</a>
           </div>
 
           <div class="rail-panel">
@@ -584,7 +644,7 @@
               <div class="metric-mini alt"><b>1 129</b><span>КЭР выдано, включая полностью пересмотренные</span></div>
             </div>
             <div class="caveat">Из них 54 КЭР относятся к объектам из установленного перечня. Это показатель разрешительной работы Росприроднадзора, а не число проверок.</div>
-            <a class="rail-link" href="#rpn-report">Проверить годовой доклад Росприроднадзора ↓</a>
+            <a class="rail-link" href="https://rpn.gov.ru/upload/iblock/f26/3av1fsip4w6kyuuylv3v6yo9mo81wm83/Doklad_2025.pdf#page=38" target="_blank" rel="noopener">Доклад Росприроднадзора ↗</a>
           </div>
 
           <div class="rail-panel">
@@ -601,7 +661,7 @@
               <span>1,5 тыс. пожаров · 2,8 млн га с начала года</span>
             </div>
             <div class="caveat">Это оперативные данные на указанную дату, а не итог календарного 2026 года. Зоны контроля и активного тушения разделены по режиму работ; площади не нужно напрямую складывать или сравнивать с годовым итогом 2025 года.</div>
-            <a class="rail-link" href="#sources">Проверить оперативный источник ↓</a>
+            <a class="rail-link" href="https://rosleshoz.gov.ru/news/federal/rukovoditel-rosleskhoza-ivan-sovetnikov-dolozhil-senatoram-o-razvitii-lesnogo-khozyaystva/" target="_blank" rel="noopener">Сообщение Рослесхоза от 27.11 ↗</a>
           </div>
 
           <div class="rail-panel analysis-rail">
