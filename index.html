@@ -1573,3 +1573,80 @@
   </script>
 </body>
 </html>
+<style id="yellow-blue-theme">
+:root {
+  --ink:#1d3048; --ink-soft:#49617b; --muted:#64758a; --paper:#f5f7fa; --surface:#fffefa;
+  --line:#d8e0eb; --forest:#173f69; --forest-dark:#102f50; --forest-light:#e9f0f8;
+  --lime:#f0cc61; --blue:#557fa8; --blue-soft:#edf2f8; --gold:#a77b19; --gold-soft:#fbf2d9;
+  --violet:#657e9a; --violet-soft:#edf1f7; --coral:#94701c; --coral-soft:#fbf3dd;
+  --shadow:0 15px 38px rgba(32,54,78,.09);
+  --map-ink:#1d3048; --map-green:#173f69; --map-green-2:#4779a7;
+  --map-paper:#f5f7fa; --map-card:#fffefa; --map-line:#d8e0eb; --map-muted:#64758a;
+  --map-gold:#dfb641; --map-blue:#557fa8; --map-coral:#ad7d24;
+  --map-dot:rgba(59,98,143,.14); --map-shadow:0 8px 26px rgba(32,54,78,.09);
+}
+body { color:#1d3048; background:radial-gradient(circle at 87% 4%,rgba(240,204,97,.16),transparent 19rem),radial-gradient(circle at 0% 40%,rgba(125,163,201,.15),transparent 24rem),#f5f7fa; }
+a { color:#285985; } a:hover { color:#a77b19; }
+.hero { color:#f7f8fb; background:linear-gradient(118deg,#102f50 0%,#173f69 59%,#315f8d 100%); }
+.eyebrow { color:#f0cc61; } .dek { color:#e0e9f2; }
+.hero-stat { border-color:rgba(245,248,255,.2); background:rgba(8,28,49,.28); }
+.hero-stat span,.stamp { color:#d5e0ec; }
+nav { border-color:rgba(23,63,105,.14); background:rgba(255,254,250,.95); }
+nav a { color:#49617b; } nav a:hover,nav a:focus-visible { background:#f7edce; color:#173f69; }
+.section-kicker { color:#a77b19; }
+.button:hover { border-color:#d0aa3e; background:#fbf5e4; }
+.button-dark { border-color:#173f69; background:#173f69; color:#fff; }
+.button-dark:hover { border-color:#102f50; background:#102f50; }
+.legend-item { color:#49617b; }
+.swatch { border-color:#315f8d; } .swatch.coord { border-color:#88a5c2; } .swatch.region { border-color:#d0aa3e; }
+.map-board { border-color:#d8e0eb; background-color:rgba(255,254,250,.88); background-image:radial-gradient(rgba(59,98,143,.14) .8px,transparent .8px); }
+.tier-block { border-color:rgba(136,164,193,.48); background:rgba(245,248,251,.9); }
+.tier-label { color:#64758a; }
+.node { border-color:#dce3ec; border-top-color:#6f92b5; box-shadow:0 7px 18px rgba(32,54,78,.06); }
+.node:hover,.node:focus-visible { border-color:#9bb4cc; box-shadow:0 11px 23px rgba(32,54,78,.11); }
+.node:focus-visible { outline-color:#e8c85d; }
+.node.green,.node.primary,.node.featured { border-top-color:#173f69; }
+.node.gold,.node.region { border-top-color:#d0aa3e; }
+.node.blue { border-top-color:#6f92b5; }
+.map-topbar,.map-sidebar { background:#fffefa; border-color:#dbe2ec; }
+.map-brand,.map-zone-title { color:#1e3550; }
+.map-brand::after { border-color:#d8e0eb; color:#687a8f; }
+.map-emblem { background:#173f69; color:#f0cc61; }
+.map-icon-btn { color:#315d87; }
+.map-icon-btn:hover,.map-control:hover { background:#edf2f8; }
+.map-play { background:#173f69; } .map-play:hover { background:#102f50; }
+.map-search input { border-color:#d7e0eb; background:#fff; }
+.map-search input:focus { border-color:#7398bd; box-shadow:0 0 0 3px #e6eef7; }
+.map-viewport { background-color:#f5f7fa; }
+.map-lines path { stroke:#315f8d; } .map-lines path.coord { stroke:#88a5c2; } .map-lines path.region { stroke:#d0aa3e; }
+.map-lines text { fill:#496888; stroke:#f5f7fa; } .map-lines text.coord { fill:#6f8ba8; } .map-lines text.region { fill:#9c7926; }
+#arrow-green path { fill:#315f8d; } #arrow-coord path { fill:#88a5c2; } #arrow-region path { fill:#d0aa3e; }
+.map-zone-number { background:#f6ebc8; color:#6f5620; }
+.map-card { border-color:#dce3ec; background:#fffefa; }
+.map-card.featured,.map-card.featured.tone-blue,.map-card.featured.tone-gold,.map-card.featured.tone-violet,.map-card.featured.tone-coral { border-color:#173f69; border-top-color:#173f69; background:#173f69; color:#fffdf6; }
+.map-card.featured:hover { background:#102f50; }
+.map-card.tone-green,.map-card.tone-blue { border-top-color:#5f86ad; } .map-card.tone-gold,.map-card.tone-coral { border-top-color:#d0aa3e; } .map-card.tone-violet { border-top-color:#91a9c2; }
+.map-card.tone-green .map-card-icon,.map-card.tone-blue .map-card-icon { background:#e9f0f7; color:#315f8d; }
+.map-card.tone-gold .map-card-icon,.map-card.tone-coral .map-card-icon { background:#fbf2d9; color:#94701c; }
+.map-card.tone-violet .map-card-icon { background:#edf1f7; color:#657e9a; }
+.map-card.featured .map-card-icon { background:rgba(240,204,97,.16); color:#f0cc61; }
+.map-card-tag { color:#687a8d; } .map-card.featured .map-card-tag,.map-card.featured .map-card-open { color:#f4e7b6; }
+.map-card p { color:#63748a; } .map-card.featured p { color:#e4ecf4; }
+.map-bottom-left,.map-bottom-right { border-color:#d9e1eb; background:rgba(255,254,250,.96); }
+.map-control,.map-counter,.map-zoom-label { color:#244d77; }
+.map-section-link:hover,.map-result:hover { background:#eff3f8; }
+.map-section-link.selected { background:#f7edce; color:#173f69; }
+.map-section-link b { color:#71839a; } .map-section-link.selected b { background:#f0dfaa; color:#6b531c; }
+.map-side-rule { background:#e0e6ee; } .map-side-legend { color:#64758a; }
+.map-legend-line { border-color:#315f8d; } .map-legend-line.coord { border-color:#88a5c2; } .map-legend-line.region { border-color:#d0aa3e; }
+.map-insight-panel { border-color:#dbe2ec; background:rgba(255,254,250,.98); }
+.map-insight-title h3 { color:#203a56; } .map-period { background:#e8eff7; color:#315b84; } .map-period.partial { background:#fbf1d4; color:#765d21; }
+.map-insight-main { border-color:#e0e6ee; } .map-insight-main b,.map-mini-stat b { color:#214c77; }
+.map-change { color:#94701c; } .map-mini-stat { background:#edf2f8; } .map-mini-stat.alt { background:#fbf3dd; }
+.map-insight-note { background:#fbf4df; color:#6d5a28; } .map-insight-note.red { border-left-color:#557fa8; background:#edf2f8; color:#485f78; }
+.map-insight-link { color:#285985; } .map-group-boundary { border-color:#c8d5e3; }
+.map-dialog { border-color:#d8e0eb; } .map-dialog-head { border-color:#dce3ec; background:linear-gradient(120deg,#eef3f8,#fffefa); }
+.map-dialog-tag,.map-dialog-body a { color:#315f8d; } .map-dialog h2,.map-dialog-body .dialog-leader { color:#173f69; }
+.map-dialog-close { border-color:#d8e0eb; color:#244d77; } .map-dialog-body p { color:#63748a; }
+.map-dialog-links { border-color:#e0e6ee; } .map-presentation { border-color:#d6e0eb; background:rgba(255,254,250,.96); color:#315f8d; }
+</style>
