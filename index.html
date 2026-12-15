@@ -428,6 +428,234 @@
       .tier-block { padding: 9px; }
     }
   </style>
+  <style id="map-app-style">
+    :root {
+      --map-ink: #20382f;
+      --map-green: #174f3d;
+      --map-green-2: #36765a;
+      --map-paper: #f5f3e9;
+      --map-card: #fffefa;
+      --map-line: #dedac9;
+      --map-muted: #65756b;
+      --map-gold: #c9a54e;
+      --map-blue: #587d96;
+      --map-coral: #b66c53;
+      --map-dot: rgba(44, 91, 66, .14);
+      --map-shadow: 0 8px 26px rgba(32, 54, 41, .085);
+    }
+    html, body { width: 100%; height: 100%; overflow: hidden; }
+    body { margin: 0; color: var(--map-ink); background: var(--map-paper); font: 16px/1.48 "Avenir Next", "Segoe UI", Arial, sans-serif; }
+    button, input { font: inherit; }
+    .map-app { position: fixed; inset: 0; overflow: hidden; background: var(--map-paper); }
+    .map-topbar {
+      position: absolute; z-index: 20; inset: 0 0 auto; height: 64px; display: flex; align-items: center;
+      gap: 16px; padding: 0 18px; border-bottom: 1px solid #e5dfcd; background: rgba(255,254,250,.98);
+      box-shadow: 0 2px 12px rgba(25,49,36,.035);
+    }
+    .map-brand { min-width: 190px; color: #203b30; font-size: .94rem; font-weight: 850; line-height: 1.12; letter-spacing: -.025em; }
+    .map-icon-btn {
+      display: grid; width: 40px; height: 40px; place-items: center; border: 0; border-radius: 12px;
+      background: transparent; color: #355a47; font-size: 1.35rem; cursor: pointer;
+    }
+    .map-icon-btn:hover { background: #edf2eb; }
+    .map-top-actions { display: flex; align-items: center; gap: 9px; margin-left: auto; }
+    .map-play { 
+      display: inline-flex; align-items: center; gap: 9px; min-height: 40px; padding: 0 15px;
+      border: 0; border-radius: 13px; background: var(--map-green); color: white; font-size: .83rem;
+      font-weight: 800; cursor: pointer;
+    }
+    .map-play:hover { background: #173d2d; }
+    .map-search { display: none; align-items: center; gap: 8px; }
+    .map-search.open { display: flex; }
+    .map-search input { width: min(330px, 40vw); padding: 9px 12px; border: 1px solid #d5dfd6; border-radius: 12px; outline: 0; background: #fbfcf9; }
+    .map-search input:focus { border-color: #7e9f82; box-shadow: 0 0 0 3px #e2ecdf; }
+    .map-viewport {
+      position: absolute; inset: 86px 350px 0 300px; overflow: hidden; touch-action: none; cursor: grab;
+      background-color: var(--map-paper);
+      background-image: radial-gradient(var(--map-dot) .9px, transparent .9px);
+      background-size: 20px 20px;
+    }
+    .map-viewport.dragging { cursor: grabbing; }
+    .map-canvas { position: absolute; left: 0; top: 0; width: 1420px; height: 7520px; transform-origin: 0 0; will-change: transform; }
+    .map-lines { position: absolute; inset: 0; width: 1420px; height: 7520px; overflow: visible; pointer-events: none; }
+    .map-lines path { fill: none; stroke: #3e7658; stroke-width: 2.2; opacity: .88; }
+    .map-lines path.coord { stroke: #71879a; stroke-dasharray: 8 7; }
+    .map-lines path.region { stroke: #bd8751; stroke-dasharray: 3 6; }
+    .map-lines text { fill: #456653; font-size: 15px; font-weight: 750; text-anchor: middle; paint-order: stroke; stroke: var(--map-paper); stroke-width: 8px; stroke-linejoin: round; }
+    .map-lines text.coord { fill: #647d91; }
+    .map-lines text.region { fill: #9c7042; }
+    .map-zone-title {
+      position: absolute; width: 840px; display: flex; align-items: center; gap: 18px;
+      color: #1d3329; pointer-events: none;
+    }
+    .map-zone-number { display: grid; width: 43px; height: 43px; flex: 0 0 43px; place-items: center; border-radius: 13px; background: #e9e1c7; color: #785f2c; font-size: .94rem; font-weight: 900; }
+    .map-zone-title h2 { margin: 0; font: 600 31px/1.05 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; letter-spacing: -.025em; }
+    .map-card {
+      position: absolute; width: 350px; height: 224px; padding: 21px 23px 20px; overflow: hidden;
+      border: 1px solid #dce3dd; border-radius: 21px; background: var(--map-card); color: var(--map-ink);
+      box-shadow: var(--map-shadow); text-align: left; cursor: pointer;
+      transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease;
+    }
+    .map-card:hover, .map-card:focus-visible { z-index: 3; transform: translateY(-4px); border-color: #a6bbaa; box-shadow: 0 12px 30px rgba(27,55,39,.15); outline: none; }
+    .map-card.featured { border-color: #174f3d; background: #174f3d; color: #fbf8ed; box-shadow: 0 12px 32px rgba(25,68,46,.18); }
+    .map-card.featured:hover { background: #103c2f; }
+    .map-card.tone-blue .map-card-icon { background:#e7eef1; color:#587d96; }
+    .map-card.tone-gold .map-card-icon { background:#f4eedc; color:#9a7734; }
+    .map-card.tone-violet .map-card-icon { background:#efedf1; color:#756d81; }
+    .map-card.tone-coral .map-card-icon { background:#f5eae4; color:#a96049; }
+    .map-card.tone-blue { border-top: 3px solid #809caf; }
+    .map-card.tone-gold { border-top: 3px solid #c5a15e; }
+    .map-card.tone-violet { border-top: 3px solid #9989ad; }
+    .map-card.tone-coral { border-top: 3px solid #c88267; }
+    .map-card.featured.tone-blue, .map-card.featured.tone-gold, .map-card.featured.tone-violet, .map-card.featured.tone-coral { border-top: 1px solid #174f3d; }
+    .map-card-top { display: flex; align-items: center; gap: 11px; margin-bottom: 17px; }
+    .map-card-icon { display: grid; width: 40px; height: 40px; flex: 0 0 40px; place-items: center; border-radius: 13px; background: #e8eee5; color: #3f7352; }
+    .map-icon-svg { display: block; width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+    .map-card.featured .map-card-icon { background: rgba(226,202,124,.16); color: #e5ce82; }
+    .map-card-tag { color: #66776c; font-size: .65rem; font-weight: 900; letter-spacing: .13em; text-transform: uppercase; }
+    .map-card.featured .map-card-tag { color: #d1dfc2; }
+    .map-card-open { margin-left: auto; color: #55725e; font-size: 1.2rem; }
+    .map-card.featured .map-card-open { color: #e4eedb; }
+    .map-card h3 { display: -webkit-box; overflow: hidden; margin: 0 0 11px; color: inherit; font: 600 27px/1.08 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; letter-spacing: -.02em; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+    .map-card:not(.featured) h3 { font-family: "Avenir Next", "Segoe UI", Arial, sans-serif; font-size: 20px; font-weight: 760; letter-spacing: -.025em; }
+    .map-card p { display: -webkit-box; overflow: hidden; margin: 0; color: #63736a; font-size: .91rem; line-height: 1.4; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+    .map-card.featured p { color: #e7ece1; font-size: .98rem; }
+    .map-bottom-left, .map-bottom-right {
+      position: absolute; z-index: 18; bottom: 17px; display: flex; align-items: center; gap: 8px;
+      padding: 7px; border: 1px solid rgba(218,225,218,.95); border-radius: 15px; background: rgba(255,255,255,.94);
+      box-shadow: 0 6px 22px rgba(32,58,43,.08); backdrop-filter: blur(8px);
+    }
+    .map-bottom-left { left: 18px; }
+    .map-bottom-right { right: 18px; }
+    .map-control {
+      display: grid; width: 38px; height: 38px; place-items: center; border: 0; border-radius: 10px;
+      background: transparent; color: #405d4c; font-size: 1.05rem; font-weight: 850; cursor: pointer;
+    }
+    .map-control:hover { background: #edf2eb; }
+    .map-counter { min-width: 72px; color: #304b3b; font-size: .81rem; font-weight: 850; text-align: center; }
+    .map-zoom-label { min-width: 52px; color: #3a5545; font-size: .78rem; font-weight: 800; text-align: center; }
+    .map-drawer, .map-results {
+      position: absolute; z-index: 25; top: 74px; left: 16px; display: none; width: min(370px, calc(100vw - 32px));
+      max-height: calc(100% - 155px); overflow: auto; padding: 13px; border: 1px solid #dce4dc;
+      border-radius: 17px; background: rgba(255,255,255,.98); box-shadow: 0 16px 42px rgba(24,49,34,.17);
+    }
+    .map-drawer.open, .map-results.open { display: block; }
+    .map-drawer h2, .map-results h2 { margin: 4px 8px 10px; font: 600 23px/1.1 Georgia, "Times New Roman", serif; }
+    .map-section-link, .map-result {
+      display: flex; align-items: center; gap: 11px; width: 100%; padding: 11px 9px; border: 0; border-radius: 11px;
+      background: transparent; color: var(--map-ink); text-align: left; cursor: pointer;
+    }
+    .map-section-link:hover, .map-result:hover { background: #eef3ec; }
+    .map-section-link b { display: grid; width: 32px; height: 32px; place-items: center; border-radius: 10px; background: #e4ece4; color: #3d674b; font-size: .75rem; }
+    .map-section-link span, .map-result span { font-size: .86rem; font-weight: 750; }
+    .map-result small { display: block; margin-top: 2px; color: #738077; font-size: .69rem; }
+    .map-empty { margin: 8px; color:#728078; font-size:.82rem; }
+    .map-overlay {
+      position: absolute; z-index: 30; inset: 64px 0 0; display: none; align-items: center; justify-content: center;
+      padding: 20px; background: rgba(18,42,30,.38); backdrop-filter: blur(3px);
+    }
+    .map-overlay.open { display: flex; }
+    .map-dialog { width: min(610px, 100%); max-height: min(82vh, 760px); overflow: auto; border: 1px solid #dce4dc; border-radius: 21px; background: #fff; box-shadow: 0 22px 65px rgba(8,31,18,.27); }
+    .map-dialog-head { display: flex; justify-content: space-between; gap: 15px; padding: 21px 23px 17px; border-bottom: 1px solid #e5e9e3; background: linear-gradient(120deg,#f0f5ed,#fff); }
+    .map-dialog-tag { color: #65816b; font-size: .68rem; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; }
+    .map-dialog h2 { margin: 5px 0 0; color: #254a36; font: 600 28px/1.1 Georgia, "Times New Roman", serif; }
+    .map-dialog-close { flex: 0 0 38px; width: 38px; height: 38px; border: 1px solid #dce4dc; border-radius: 50%; background: #fff; color: #325440; font-size: 1.3rem; cursor: pointer; }
+    .map-dialog-body { padding: 19px 23px 24px; }
+    .map-dialog-leader { margin-bottom: 10px; color: #315d40; font-weight: 850; }
+    .map-dialog-body p { margin: 0 0 11px; color: #5d6e63; font-size: .93rem; }
+    .map-dialog-links { display: grid; gap: 8px; margin-top: 16px; padding-top: 13px; border-top: 1px solid #e6ebe4; }
+    .map-dialog-links a { color: #256246; font-size: .82rem; font-weight: 750; text-underline-offset: 3px; }
+    .map-presentation { position: absolute; z-index: 16; top: 78px; right: 18px; display: none; padding: 9px 13px; border: 1px solid #d7e2d6; border-radius: 12px; background: rgba(255,255,255,.94); color: #46624e; font-size: .74rem; font-weight: 800; }
+    .map-presentation.open { display: block; }
+    .map-topbar { height: 86px; gap: 14px; padding: 0 24px; }
+    .map-brand { min-width: 0; font-size: 1.1rem; }
+    .map-brand::after { content:"Механизм управления"; display:inline-block; margin-left:18px; padding-left:18px; border-left:1px solid #d5dfd6; color:#68796f; font-size:1rem; font-weight:550; }
+    .map-emblem { display:grid; width:48px; height:48px; place-items:center; border-radius:14px; background:#1b5942; color:#e4d797; font-size:1.55rem; }
+    .map-search-toggle { display:flex; width:auto; gap:8px; padding:0 10px; font-size:.9rem; font-weight:750; }
+    #menuToggle { display:none; }
+    .map-sidebar {
+      position:absolute; z-index:12; left:0; top:86px; bottom:0; width:300px; overflow:auto;
+      padding:28px 18px 22px; border-right:1px solid #dce4dc; background:#fff;
+    }
+    .map-sidebar .map-drawer { position:static; display:block; width:auto; max-height:none; overflow:visible; padding:0; border:0; border-radius:0; background:transparent; box-shadow:none; }
+    .map-sidebar .map-drawer h2 { display:none; }
+    .map-side-kicker { margin:0 12px 18px; color:#77877c; font-size:.72rem; font-weight:900; letter-spacing:.13em; }
+    .map-section-link { min-height:54px; margin:4px 0; padding:10px 12px; }
+    .map-section-link.selected { background:#e4efe5; color:#24543f; }
+    .map-section-link span { font-size:.89rem; }
+    .map-section-link b { width:37px; height:37px; background:transparent; color:#809086; font-size:.83rem; }
+    .map-section-link.selected b { background:#d5e7d6; color:#24543f; }
+    .map-side-rule { height:1px; margin:18px 10px; background:#e2e8e2; }
+    .map-side-legend { padding:0 12px; color:#64746b; font-size:.77rem; }
+    .map-side-legend div { display:flex; align-items:center; gap:9px; margin:9px 0; }
+    .map-legend-line { width:27px; height:0; border-top:2px solid #456b55; }
+    .map-legend-line.coord { border-top-style:dashed; border-color:#7385a0; }
+    .map-legend-line.region { border-top-style:dotted; border-color:#b98254; }
+    .map-insights {
+      position:absolute; z-index:12; top:100px; right:14px; bottom:16px; display:grid;
+      width:322px; align-content:start; gap:11px; overflow:auto; padding:3px 4px 8px; scrollbar-width:thin;
+    }
+    .map-insight-panel {
+      padding:15px 16px; border:1px solid #dce4dc; border-radius:15px; background:rgba(255,255,255,.97);
+      box-shadow:0 5px 16px rgba(27,55,39,.06);
+    }
+    .map-insight-title { display:flex; align-items:start; justify-content:space-between; gap:9px; margin-bottom:11px; }
+    .map-insight-title h3 { margin:0; color:#263f33; font-size:.87rem; line-height:1.2; }
+    .map-period { flex:0 0 auto; padding:4px 7px; border-radius:99px; background:#e7f0e5; color:#375f43; font-size:.58rem; font-weight:850; }
+    .map-period.partial { background:#f6f0e3; color:#84673c; }
+    .map-insight-main { display:flex; align-items:end; justify-content:space-between; gap:9px; padding-bottom:9px; border-bottom:1px solid #e3e8e2; }
+    .map-insight-main b { display:block; color:#24543f; font:600 1.75rem/1 Georgia,serif; }
+    .map-insight-main span { display:block; margin-top:5px; color:#6c7b71; font-size:.68rem; }
+    .map-change { color:#49734e; font-size:.72rem; font-weight:850; text-align:right; }
+    .map-insight-pair { display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-top:9px; }
+    .map-mini-stat { padding:9px; border-radius:10px; background:#f0f4ed; }
+    .map-mini-stat.alt { background:#f8f2e7; }
+    .map-mini-stat b { display:block; color:#2c503a; font-size:.94rem; }
+    .map-mini-stat span { display:block; margin-top:3px; color:#6a796f; font-size:.6rem; line-height:1.3; }
+    .map-insight-note { margin-top:9px; padding:9px 10px; border-radius:10px; background:#f8f3e8; color:#6e5e43; font-size:.65rem; line-height:1.4; }
+    .map-insight-note.red { border-left:3px solid #ba6b58; background:#fbf2ef; color:#755449; }
+    .map-insight-link { display:inline-block; margin-top:8px; color:#276446; font-size:.65rem; font-weight:800; text-decoration:none; }
+    .map-group-boundary {
+      position:absolute; left:18px; width:1260px; height:880px; border:1px dashed #d2dce0;
+      border-radius:17px; background:rgba(255,255,255,.12); pointer-events:none;
+    }
+    .map-zone-title { width:940px; }
+    .map-zone-title h2 { font-size:28px; }
+    .map-card { width:350px; height:224px; border-radius:14px; padding:15px 17px; box-shadow:0 5px 14px rgba(27,55,39,.065); }
+    .map-card-top { gap:8px; margin-bottom:11px; }
+    .map-card-icon { width:34px; height:34px; flex-basis:34px; border-radius:10px; }
+    .map-icon-svg { width:18px; height:18px; }
+    .map-card-tag { font-size:.56rem; }
+    .map-card h3 { font-size:21px; margin-bottom:7px; }
+    .map-card:not(.featured) h3 { font-size:17px; }
+    .map-card p { font-size:.76rem; }
+    .map-card.featured p { font-size:.81rem; }
+    .map-bottom-left { left:18px; }
+    .map-bottom-right { right:calc(322px + 25px); }
+    @media (max-width: 1250px) {
+      .map-insights { display:none; }
+      .map-viewport { right:0; }
+      .map-bottom-right { right:18px; }
+    }
+    @media (max-width: 700px) {
+      .map-topbar { height: 58px; gap: 8px; padding: 0 9px; }
+      .map-brand { min-width: 0; font-size: .77rem; }
+      .map-brand::after { display:none; }
+      .map-sidebar { display:none; }
+      .map-icon-btn { width: 36px; height: 36px; }
+      .map-play { min-height: 37px; padding: 0 11px; font-size: .74rem; }
+      .map-viewport { inset: 58px 0 0; }
+      .map-zone-title h2 { font-size: 25px; }
+      .map-card { width: 320px; height: 218px; padding: 18px; }
+      .map-card h3 { font-size: 24px; }
+      .map-card:not(.featured) h3 { font-size: 19px; }
+      .map-bottom-left, .map-bottom-right { bottom: 10px; gap: 3px; padding: 5px; }
+      .map-bottom-left { left: 8px; }
+      .map-bottom-right { right: 8px; }
+      .map-control { width: 34px; height: 34px; }
+      .map-counter { min-width: 62px; font-size: .74rem; }
+    }
+  </style>
 </head>
 <body>
   <header class="hero">
@@ -934,6 +1162,414 @@
     document.addEventListener("keydown", function (event) {
       if (event.key === "Escape" && dialog.open) dialog.close();
     });
+  </script>
+  <script id="map-app-script">
+    (() => {
+      const oldProfiles = profiles;
+      const sectionNames = [
+        "Национальные цели и стратегия",
+        "Правительство и контроль",
+        "Минприроды России",
+        "Федеральные службы и агентства",
+        "Москва и региональный уровень",
+        "Годовые показатели",
+        "Управленческие выводы",
+        "Источники и методика"
+      ];
+      const canvas = { width: 1420, height: 7520, col: 0, row: 940 };
+      const cards = [];
+      const edges = [];
+      function add(section, id, tag, title, summary, detail, links, opts) {
+        const o = opts || {};
+        const slots = [[55,105],[450,105],[845,105],[55,405],[450,405],[845,405],[450,680]];
+        const place = slots[o.slot == null ? 0 : o.slot];
+        const gx = 0;
+        const gy = section * canvas.row;
+        cards.push({
+          section, id, tag, title, summary, detail, links: links || [],
+          profile: o.profile || "", featured: !!o.featured, tone: o.tone || "green",
+          x: gx + place[0], y: gy + place[1], icon: o.icon || "✦"
+        });
+        return id;
+      }
+      function edge(from, to, label, tone) { edges.push({ from, to, label, tone: tone || "green" }); }
+      const s0 = 0, s1 = 1, s2 = 2, s3 = 3, s4 = 4, s5 = 5, s6 = 6, s7 = 7;
+      add(s0,"president","ГЛАВА ГОСУДАРСТВА","Президент России","Владимир Путин определяет национальные цели и стратегические ориентиры.", "", [], {slot:1,featured:true,profile:"president",icon:"⌂"});
+      add(s0,"goals","НАЦИОНАЛЬНЫЕ ЦЕЛИ","Экологическое благополучие","Национальная цель задаёт ориентиры для федеральных органов и регионов.", "Экологическое благополучие включено в систему национальных целей России. Для схемы важно различать стратегические показатели и повседневные функции ведомств: цель задаёт направление, а министерство и службы отвечают за инструменты реализации.", [["Материалы Правительства России о национальных целях","https://static.government.ru/media/files/ZsnFICpxWknEXeTfQdmcFHNei2FhcR0A.pdf#page=123"]], {slot:4,icon:"◎"});
+      add(s0,"statecouncil","КООРДИНАЦИЯ","Государственный совет","Площадка согласования стратегических задач с участием регионов.", "Государственный совет помогает согласовывать направления государственной политики и задачи субъектов РФ. В экологической сфере практическое исполнение многих мер зависит от федерального центра и региональных органов.", [["Официальный сайт Президента России","https://kremlin.ru/structure/state-council"]], {slot:2,icon:"⌘"});
+      add(s0,"project","НАЦИОНАЛЬНЫЙ ПРОЕКТ","Экологическое благополучие","Куратор — Дмитрий Патрушев; проект объединяет федеральные и региональные меры.", "", [], {slot:3,profile:"patrushev",tone:"blue",icon:"↗"});
+      add(s0,"policy","СТРАТЕГИЧЕСКИЙ УРОВЕНЬ","Приоритеты экологической политики","Охрана природы и рациональное использование ресурсов отражены в национальных целях и государственных программах.", "Стратегические ориентиры переходят в государственные программы, нормативное регулирование и работу подведомственных служб. Ответственность за результат распределена между несколькими уровнями управления.", [["Минприроды России","https://www.mnr.gov.ru/"]], {slot:0,icon:"✧"});
+      add(s0,"regions-goals","РЕГИОНАЛЬНОЕ УЧАСТИЕ","Субъекты Российской Федерации","Регионы участвуют в реализации природоохранных и ресурсных задач на своей территории.", "Субъекты РФ реализуют собственные полномочия и участвуют в федеральных программах. Конкретное распределение обязанностей зависит от предмета ведения и категории объекта.", [["Положение о Минприроды России","https://www.consultant.ru/document/cons_doc_LAW_198739/182b67307dd264d0b98c5abcd4cb2c6bd271e4c9/"]], {slot:5,tone:"coral",icon:"⌖"});
+      edge("president","goals","задаёт ориентиры");
+      edge("president","statecouncil","стратегическая координация","coord");
+      edge("goals","project","реализация целей");
+      edge("policy","regions-goals","общие ориентиры","region");
+
+      add(s1,"government","ПРАВИТЕЛЬСТВО","Председатель Правительства РФ","Михаил Мишустин; Правительство руководит деятельностью Минприроды.", "", [], {slot:1,featured:true,profile:"government",icon:"▤"});
+      add(s1,"patrushev","КУРАТОРСТВО ОТРАСЛИ","Дмитрий Патрушев","Заместитель Председателя Правительства; курирует нацпроект «Экологическое благополучие».", "", [], {slot:2,profile:"patrushev",tone:"blue",icon:"↗"});
+      add(s1,"parliament","ЗАКОНОДАТЕЛЬСТВО","Федеральное Собрание","Формирует правовые рамки, утверждает федеральный бюджет и осуществляет парламентский контроль.", "Федеральное Собрание принимает законы, необходимые для регулирования природопользования и охраны окружающей среды. Парламентский контроль не является оперативным управлением министерством.", [["Государственная Дума","https://duma.gov.ru/"],["Совет Федерации","https://council.gov.ru/"]], {slot:0,icon:"⚖"});
+      add(s1,"audit","ВНЕШНИЙ АУДИТ","Счётная палата РФ","Проверяет использование федеральных бюджетных средств и достижение результатов программ.", "Внешний государственный аудит помогает оценить законность и результативность использования бюджетных ресурсов. Счётная палата не входит в систему исполнительных органов.", [["Счётная палата Российской Федерации","https://ach.gov.ru/"]], {slot:4,tone:"violet",icon:"▥"});
+      add(s1,"public","ОБЩЕСТВЕННЫЙ КОНТРОЛЬ","Общественный совет при Минприроды","Обсуждение инициатив и рекомендации по работе министерства.", "Общественный совет обеспечивает взаимодействие ведомства с экспертами и общественными организациями. Его рекомендации носят консультативный характер.", [["Общественный совет при Минприроды России","https://www.mnr.gov.ru/activities/obshchestvennyy_sovet/"]], {slot:5,tone:"gold",icon:"☷"});
+      edge("government","patrushev","курирование проекта","coord");
+      edge("government","parliament","законы и бюджет","coord");
+      edge("government","audit","внешний аудит","coord");
+      edge("government","public","общественное участие","coord");
+      edge("government","ministry","руководство");
+
+      add(s2,"ministry","ФЕДЕРАЛЬНЫЙ ОРГАН","Минприроды России","Министр — Александр Александрович Козлов; политика и нормативное регулирование в природоохранной сфере.", "", [], {slot:1,featured:true,profile:"ministry",icon:"♧"});
+      add(s2,"environment","НАПРАВЛЕНИЕ","Охрана окружающей среды","Экологическая политика, нормативы, охрана природы и государственные природоохранные меры.", "Министерство вырабатывает политику и нормативное регулирование в сфере охраны окружающей среды. Контрольные и разрешительные функции распределены между министерством и подведомственными органами.", [["Положение о Минприроды России","https://www.consultant.ru/document/cons_doc_LAW_198739/182b67307dd264d0b98c5abcd4cb2c6bd271e4c9/"]], {slot:0,icon:"♧"});
+      add(s2,"forestry","НАПРАВЛЕНИЕ","Лесное хозяйство","Охрана, защита и восстановление лесов — совместная работа федерального агентства и регионов.", "Федеральное управление лесным хозяйством реализует Рослесхоз. Часть практических полномочий исполняют органы субъектов РФ в рамках переданных и собственных полномочий.", [["Рослесхоз: структура и руководство","https://rosleshoz.gov.ru/agency/management/"]], {slot:2,icon:"♣"});
+      add(s2,"water-policy","НАПРАВЛЕНИЕ","Водные ресурсы","Управление использованием и охраной водных объектов федерального значения.", "Федеральное агентство водных ресурсов ведёт водохозяйственную деятельность в рамках Водного кодекса и положения об агентстве.", [["Росводресурсы: положение и полномочия","https://voda.gov.ru/favr/agency/reglament/"]], {slot:3,tone:"blue",icon:"≈"});
+      add(s2,"subsoil-policy","НАПРАВЛЕНИЕ","Недра и геология","Геологическое изучение недр и воспроизводство минерально-сырьевой базы.", "Федеральное агентство по недропользованию организует геологическое изучение недр и выдаёт права пользования участками в пределах установленной компетенции.", [["Роснедра: руководство","https://rosnedra.gov.ru/about/head/"]], {slot:4,tone:"gold",icon:"⌑"});
+      add(s2,"climate-policy","НАПРАВЛЕНИЕ","Погода, климат и мониторинг","Наблюдения и прогнозы помогают оценивать природные риски и состояние окружающей среды.", "Росгидромет формирует и предоставляет гидрометеорологическую информацию, ведёт наблюдательную сеть и мониторинг загрязнения окружающей среды.", [["Росгидромет: руководство","https://www.meteorf.gov.ru/about/structure/direction/"]], {slot:5,tone:"blue",icon:"☼"});
+      add(s2,"ministry-law","ПОЛНОМОЧИЯ","Правила и координация","Минприроды координирует и контролирует деятельность пяти федеральных служб и агентств.", "", [], {slot:6,profile:"ministry",tone:"violet",icon:"⌘"});
+      edge("government","ministry","руководство");
+      edge("ministry","environment","государственная политика");
+      edge("ministry","forestry","координация");
+      edge("ministry","water-policy","координация");
+      edge("ministry","subsoil-policy","координация");
+      edge("ministry","climate-policy","координация");
+      edge("ministry","ministry-law","нормативное регулирование","coord");
+
+      add(s3,"rpn","ЭКОЛОГИЧЕСКИЙ НАДЗОР","Росприроднадзор","Светлана Радионова; федеральный экологический контроль и разрешительная работа по КЭР.", "", [], {slot:0,featured:true,profile:"rpn",icon:"⬡"});
+      add(s3,"hydromet","ПОГОДА И МОНИТОРИНГ","Росгидромет","Игорь Шумаков; гидрометеорологические прогнозы и государственная сеть наблюдений.", "", [], {slot:1,profile:"hydromet",tone:"blue",icon:"☼"});
+      add(s3,"forest","ЛЕСНОЕ ХОЗЯЙСТВО","Рослесхоз","Иван Советников; охрана, защита и воспроизводство лесов.", "", [], {slot:2,profile:"forest",icon:"♣"});
+      add(s3,"water","ВОДНЫЕ РЕСУРСЫ","Росводресурсы","Дмитрий Кириллов; управление федеральными водными ресурсами.", "", [], {slot:3,profile:"water",tone:"blue",icon:"≈"});
+      add(s3,"subsoil","НЕДРА И ГЕОЛОГИЯ","Роснедра","Олег Казанов; геологическое изучение и воспроизводство минерально-сырьевой базы.", "", [], {slot:4,profile:"subsoil",tone:"gold",icon:"⌑"});
+      edge("ministry","rpn","координация и контроль","coord");
+      edge("ministry","hydromet","координация и контроль","coord");
+      edge("ministry","forest","координация и контроль","coord");
+      edge("ministry","water","координация и контроль","coord");
+      edge("ministry","subsoil","координация и контроль","coord");
+
+      add(s4,"moscow","ГОРОД ФЕДЕРАЛЬНОГО ЗНАЧЕНИЯ","Москва: природоохранный департамент","Руководитель — Юлия Валерьевна Урожаева; городской орган исполнительной власти.", "", [], {slot:1,featured:true,profile:"moscow",tone:"coral",icon:"⌖"});
+      add(s4,"federal-control","ФЕДЕРАЛЬНЫЙ УРОВЕНЬ","Росприроднадзор в Москве","Надзор за объектами федеральной компетенции осуществляет федеральная служба.", "Федеральный экологический контроль за объектами федерального надзора ведёт Росприроднадзор. Перечень объектов зависит от их категории и правового режима.", [["Росприроднадзор: полномочия и руководство","https://rpn.gov.ru/about/management/"]], {slot:0,icon:"⬡"});
+      add(s4,"regional-control","РЕГИОНАЛЬНЫЙ УРОВЕНЬ","Полномочия города Москвы","Департамент ведёт городские природоохранные задачи в пределах компетенции субъекта РФ.", "", [], {slot:2,tone:"coral",profile:"moscow",icon:"⌂"});
+      add(s4,"boundary","РАЗГРАНИЧЕНИЕ","Не одна цепочка подчинения","Федеральные и городские органы взаимодействуют, но отвечают за разные категории объектов.", "Городской департамент не является подразделением Минприроды. Федеральный и региональный контроль разграничены по категориям объектов и закреплённым полномочиям.", [["Государственный доклад Москвы об окружающей среде","https://www.mos.ru/upload/content/files/ce91e7d457ac339d0b3ceb1fd881298e/DokladosostoniiokryjausheisredivgorodeMokvev2024gody.pdf#page=167"]], {slot:4,tone:"gold",icon:"⇄"});
+      add(s4,"local-work","ВЗАИМОДЕЙСТВИЕ","Работа на территории","Федеральные и региональные данные помогают распределять обращения и природоохранные меры.", "При рассмотрении экологического вопроса важно определить категорию объекта и компетентный орган. Это помогает направлять обращение туда, где есть соответствующие контрольные или управленческие полномочия.", [["Правительство Москвы: руководители органов исполнительной власти","https://www.mos.ru/authority/"]], {slot:5,icon:"⌘"});
+      edge("rpn","moscow","разграничение контроля","region");
+      edge("federal-control","regional-control","разные компетенции","region");
+      edge("regional-control","boundary","не подчинение, а взаимодействие","region");
+      edge("moscow","local-work","городские меры","region");
+
+      add(s5,"fires-2025","ЛЕСНЫЕ ПОЖАРЫ · 2025","4,3 млн га","Площадь лесных земель, пройденная огнём; примерно на 48% меньше, чем в 2024 году.", "Рослесхоз сообщил о 4,3 млн га лесных земель, пройденных огнём, и примерно 6,8 тыс. лесных пожаров за 2025 год. Это годовой итог, пригодный для сравнения с полным 2024 годом.", [["Итоги работы лесного хозяйства за 2025 год","https://rosleshoz.gov.ru/news/federal/dmitriy-patrushev-podvel-itogi-raboty-lesnogo-khozyaystva-rossiyskoy-federatsii-v-2025-godu/"],["Рослесхоз: итоги сезона 2025 года","https://rosleshoz.gov.ru/news/federal/rosleskhoz-slazhennaya-rabota-federalnykh-i-regionalnykh-vlastey-pozvolila-sokratit-ploshchadi-lesnykh-pozharov-v-2025-godu/"]], {slot:1,featured:true,icon:"♨"});
+      add(s5,"fires-target","ЦЕЛЕВОЙ ПОКАЗАТЕЛЬ","Предел 4,7 млн га","Целевой предел на 2025 год; фактический итог оказался ниже него.", "В публикации Рослесхоза на 2025 год указан целевой предел площади лесных пожаров 4,7 млн га. Его следует читать как целевое значение, а не как фактический результат.", [["Рослесхоз: итоги работы за 2025 год","https://rosleshoz.gov.ru/news/federal/dmitriy-patrushev-podvel-itogi-raboty-lesnogo-khozyaystva-rossiyskoy-federatsii-v-2025-godu/"]], {slot:0,tone:"gold",icon:"◎"});
+      add(s5,"ker","ЭКОЛОГИЧЕСКИЙ НАДЗОР · 2025","2 307 заявок на КЭР","Росприроднадзор отразил 1 129 выданных КЭР, включая полностью пересмотренные.", "В докладе Росприроднадзора за 2025 год приведены 2 307 заявок на комплексное экологическое разрешение и 1 129 выданных КЭР. Показатель относится к разрешительной работе, а не к числу проверок. Из выданных 54 КЭР связаны с объектами установленного перечня.", [["Доклад Росприроднадзора за 2025 год, с. 38","https://rpn.gov.ru/upload/iblock/f26/3av1fsip4w6kyuuylv3v6yo9mo81wm83/Doklad_2025.pdf#page=38"]], {slot:2,tone:"blue",icon:"▤"});
+      add(s5,"fires-2026-active","ОПЕРАТИВНЫЙ СРЕЗ · 27.11.2026","3,6 млн га","Активная зона тушения: около 7 тыс. пожаров с начала 2026 года.", "Это оперативный срез на 27 ноября 2026 года, а не итог года. Активную зону тушения нужно читать отдельно от зон контроля.", [["Рослесхоз: доклад о развитии лесного хозяйства, 27.11.2026","https://rosleshoz.gov.ru/news/federal/rukovoditel-rosleskhoza-ivan-sovetnikov-dolozhil-senatoram-o-razvitii-lesnogo-khozyaystva/"]], {slot:3,tone:"green",icon:"◷"});
+      add(s5,"fires-2026-control","ОПЕРАТИВНЫЙ СРЕЗ · 27.11.2026","2,8 млн га","Зоны контроля: около 1,5 тыс. пожаров с начала 2026 года.", "Зоны контроля и активного тушения разделены по режиму работ. Их площади не следует напрямую складывать или сопоставлять с годовым итогом 2025 года.", [["Рослесхоз: оперативный доклад, 27.11.2026","https://rosleshoz.gov.ru/news/federal/rukovoditel-rosleskhoza-ivan-sovetnikov-dolozhil-senatoram-o-razvitii-lesnogo-khozyaystva/"]], {slot:4,tone:"violet",icon:"◷"});
+      edge("fires-target","fires-2025","целевой и фактический итог","coord");
+      edge("fires-2025","fires-2026-active","сопоставлять после годового итога","coord");
+      edge("fires-2026-active","fires-2026-control","разные режимы учёта","coord");
+
+      add(s6,"insight-fire","ПРИОРИТЕТ 01","Раннее обнаружение пожаров","Сокращение площади зависит от готовности регионов, мониторинга и скорости реагирования.", "Годовые результаты полезно дополнять анализом момента обнаружения, времени до начала тушения и доли пожаров в труднодоступных районах.", [["Рослесхоз: итоги сезона 2025 года","https://rosleshoz.gov.ru/news/federal/rosleskhoz-slazhennaya-rabota-federalnykh-i-regionalnykh-vlastey-pozvolila-sokratit-ploshchadi-lesnykh-pozharov-v-2025-godu/"]], {slot:0,featured:true,icon:"01"});
+      add(s6,"insight-coordination","ПРИОРИТЕТ 02","Обмен данными ведомств","Росгидромет, Рослесхоз и регионы работают с разными данными об одном природном риске.", "Согласование прогнозов, наблюдений и наземных ресурсов помогает планировать профилактику и реагирование. Это межведомственная задача, а не функция одного органа.", [["Росгидромет: задачи и руководство","https://www.meteorf.gov.ru/about/structure/"]], {slot:1,icon:"02"});
+      add(s6,"insight-boundary","ПРИОРИТЕТ 03","Ясные границы полномочий","Для обращений и контроля важно сразу определить федеральный или региональный уровень.", "", [], {slot:2,profile:"moscow",tone:"coral",icon:"03"});
+      add(s6,"insight-measure","ПРИОРИТЕТ 04","Показатель должен иметь период","Годовой результат 2025 года и оперативные данные ноября 2026 года отвечают на разные вопросы.", "При сравнении статистики нужно указывать дату среза, определение показателя и период наблюдения. Оперативные данные не заменяют итог календарного года.", [["Рослесхоз: данные 2025 и оперативный доклад 2026 года","https://rosleshoz.gov.ru/news/federal/rukovoditel-rosleskhoza-ivan-sovetnikov-dolozhil-senatoram-o-razvitii-lesnogo-khozyaystva/"]], {slot:3,tone:"blue",icon:"04"});
+      add(s6,"insight-results","ПРИОРИТЕТ 05","Оценивать результат, а не только процесс","Число документов и проверок не всегда показывает состояние окружающей среды.", "Административные показатели полезно сопоставлять с экологическими результатами и состоянием природных объектов.", [["Росприроднадзор: доклад за 2025 год","https://rpn.gov.ru/upload/iblock/f26/3av1fsip4w6kyuuylv3v6yo9mo81wm83/Doklad_2025.pdf#page=38"]], {slot:4,tone:"gold",icon:"05"});
+      add(s6,"recommendation","ПРАКТИЧЕСКИЙ ВЫВОД","Связать прогноз, профилактику и контроль","Усилить обмен данными между ведомствами и регионами, сохраняя раздельный учёт их полномочий.", "Предлагаемый управленческий вывод: согласовывать природные наблюдения, меры профилактики и ресурсы реагирования; оценивать результат по сопоставимым годовым данным; отдельно учитывать федеральные и региональные задачи.", [], {slot:5,tone:"green",icon:"✦"});
+      edge("insight-fire","insight-coordination","совместное планирование","coord");
+      edge("insight-coordination","recommendation","обмен данными");
+      edge("insight-boundary","recommendation","ответственность");
+      edge("insight-measure","recommendation","сопоставимые данные");
+      edge("insight-results","recommendation","оценка эффекта");
+
+      add(s7,"source-law","НОРМАТИВНАЯ ОСНОВА","Положение о Минприроды","Функции министерства и его связь с федеральными службами и агентствами.", "Положение определяет задачи, полномочия и структуру подведомственных органов. Для уточнения конкретного полномочия следует обращаться к актуальной редакции документа.", [["Положение о Минприроды России","https://www.consultant.ru/document/cons_doc_LAW_198739/182b67307dd264d0b98c5abcd4cb2c6bd271e4c9/"]], {slot:0,featured:true,icon:"§"});
+      add(s7,"source-leaders","РУКОВОДСТВО","Официальные страницы ведомств","Сведения о руководителях федеральных служб и агентств.", "", [], {slot:1,profile:"ministry",tone:"blue",icon:"♙"});
+      add(s7,"source-moscow","МОСКВА","Руководитель и городской доклад","Страница Правительства Москвы и материал о разделении контроля.", "", [], {slot:2,profile:"moscow",tone:"coral",icon:"⌖"});
+      add(s7,"source-fire","ЛЕСНОЕ ХОЗЯЙСТВО","Годовой итог и оперативный доклад","Публикации Рослесхоза за 2025 год и на 27 ноября 2026 года.", "", [], {slot:3,tone:"green",icon:"♣"});
+      add(s7,"source-rpn","ЭКОЛОГИЧЕСКИЙ НАДЗОР","Доклад Росприроднадзора","Показатели разрешительной работы по КЭР за 2025 год.", "", [], {slot:4,profile:"rpn",tone:"blue",icon:"▤"});
+      add(s7,"method","МЕТОДИКА","Годовой итог отдельно от среза","2025 год показан как завершённый период; значения 2026 года привязаны к указанной дате.", "2025 год показан как полный год. Значения 2026 года — оперативные на 27 ноября. Активная зона тушения и зоны контроля оставлены раздельно, чтобы не создавать ложное прямое сравнение.", [["Рослесхоз: итоги 2025 года","https://rosleshoz.gov.ru/news/federal/dmitriy-patrushev-podvel-itogi-raboty-lesnogo-khozyaystva-rossiyskoy-federatsii-v-2025-godu/"],["Рослесхоз: доклад 27.11.2026","https://rosleshoz.gov.ru/news/federal/rukovoditel-rosleskhoza-ivan-sovetnikov-dolozhil-senatoram-o-razvitii-lesnogo-khozyaystva/"]], {slot:5,tone:"gold",icon:"◷"});
+      edge("source-law","source-leaders","нормы и исполнители","coord");
+      edge("source-leaders","source-fire","показатели ведомств","coord");
+      edge("source-moscow","method","границы компетенции","region");
+      edge("source-rpn","method","период и определение","coord");
+
+      const styleNode = document.createElement("style");
+      document.head.appendChild(styleNode);
+      document.body.innerHTML =
+        '<div class="map-app">' +
+          '<header class="map-topbar">' +
+            '<button class="map-icon-btn" id="menuToggle" aria-label="Разделы">☰</button>' +
+            '<div class="map-emblem" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20.5 3.5C11.7 3.6 5 6.4 5 13.3c0 3.1 2.2 5.2 5.2 5.2 6.9 0 9.7-6.7 10.3-15Z"/><path d="M3.5 21c3-4.8 7.3-8.5 13-11.4"/></svg></div>' +
+            '<div class="map-brand">Минприроды России</div>' +
+            '<div class="map-top-actions">' +
+              '<div class="map-search" id="searchBox"><input id="searchInput" type="search" placeholder="Найти ведомство, руководителя или показатель" aria-label="Поиск по схеме"></div>' +
+              '<button class="map-icon-btn map-search-toggle" id="searchToggle" aria-label="Поиск"><span>⌕</span><span>Поиск</span></button>' +
+              '<button class="map-play" id="showToggle"><span>▷</span><span>Показ</span></button>' +
+            '</div>' +
+          '</header>' +
+          '<aside class="map-sidebar"><div class="map-side-kicker">РАЗДЕЛЫ СХЕМЫ</div><div class="map-drawer" id="drawer"><div id="sectionLinks"></div></div><div class="map-side-rule"></div><div class="map-side-legend"><div><i class="map-legend-line"></i>управление и подчинение</div><div><i class="map-legend-line coord"></i>координация и контроль</div><div><i class="map-legend-line region"></i>региональный контур</div></div></aside>' +
+          '<main class="map-viewport" id="viewport" aria-label="Интерактивная схема управления Минприроды">' +
+            '<div class="map-canvas" id="canvas"><svg class="map-lines" id="lines" aria-hidden="true"></svg></div>' +
+            '<div class="map-results" id="results"><h2>Результаты поиска</h2><div id="resultList"></div></div>' +
+            '<div class="map-presentation" id="presentation">Режим показа · карточки переключаются стрелками</div>' +
+            '<div class="map-bottom-left"><button class="map-control" id="prev" aria-label="Предыдущая карточка">←</button><span class="map-counter" id="counter"></span><button class="map-control" id="next" aria-label="Следующая карточка">→</button></div>' +
+            '<div class="map-bottom-right"><button class="map-control" id="fit" aria-label="Вписать раздел">⛶</button><button class="map-control" id="zoomOut" aria-label="Уменьшить">−</button><span class="map-zoom-label" id="zoomLabel">100%</span><button class="map-control" id="zoomIn" aria-label="Увеличить">+</button></div>' +
+            '<div class="map-overlay" id="overlay"><article class="map-dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle"><div class="map-dialog-head"><div><div class="map-dialog-tag" id="dialogTag"></div><h2 id="dialogTitle"></h2></div><button class="map-dialog-close" id="dialogClose" aria-label="Закрыть">×</button></div><div class="map-dialog-body" id="dialogBody"></div></article></div>' +
+          '</main>' +
+          '<aside class="map-insights">' +
+            '<section class="map-insight-panel"><div class="map-insight-title"><h3>Годовые показатели</h3><span class="map-period">2025 · полный год</span></div><div class="map-insight-main"><div><b>4,3 млн га</b><span>лесных земель пройдено огнём</span></div><div class="map-change">−48%<br>к 2024 году</div></div><div class="map-insight-pair"><div class="map-mini-stat"><b>6,8 тыс.</b><span>лесных пожаров за год</span></div><div class="map-mini-stat alt"><b>4,7 млн га</b><span>целевой предел 2025 года</span></div></div><a class="map-insight-link" href="https://rosleshoz.gov.ru/news/federal/dmitriy-patrushev-podvel-itogi-raboty-lesnogo-khozyaystva-rossiyskoy-federatsii-v-2025-godu/" target="_blank" rel="noopener">Итоги Рослесхоза ↗</a></section>' +
+            '<section class="map-insight-panel"><div class="map-insight-title"><h3>Экологический надзор</h3><span class="map-period">2025 · полный год</span></div><div class="map-insight-pair"><div class="map-mini-stat"><b>2 307</b><span>заявок на КЭР</span></div><div class="map-mini-stat alt"><b>1 129</b><span>разрешений выдано</span></div></div><div class="map-insight-note">Это показатели разрешительной работы Росприроднадзора, не количество проверок.</div><a class="map-insight-link" href="https://rpn.gov.ru/upload/iblock/f26/3av1fsip4w6kyuuylv3v6yo9mo81wm83/Doklad_2025.pdf#page=38" target="_blank" rel="noopener">Доклад Росприроднадзора ↗</a></section>' +
+            '<section class="map-insight-panel"><div class="map-insight-title"><h3>Оперативный срез</h3><span class="map-period partial">2026 · на 27.11</span></div><div class="map-insight-pair"><div class="map-mini-stat"><b>3,6 млн га</b><span>активная зона тушения</span></div><div class="map-mini-stat alt"><b>2,8 млн га</b><span>зоны контроля</span></div></div><div class="map-insight-note">Промежуточные данные, не итог года. Категории оставлены раздельно.</div><a class="map-insight-link" href="https://rosleshoz.gov.ru/news/federal/rukovoditel-rosleskhoza-ivan-sovetnikov-dolozhil-senatoram-o-razvitii-lesnogo-khozyaystva/" target="_blank" rel="noopener">Сообщение Рослесхоза ↗</a></section>' +
+            '<section class="map-insight-panel"><div class="map-insight-title"><h3>Выводы по схеме</h3><span class="map-period">3 приоритета</span></div><div class="map-insight-note red"><b>1. Согласовать обмен данными</b><br>Связать прогнозы Росгидромета, лесное планирование и действия регионов.</div><div class="map-insight-note red"><b>2. Разделять компетенции</b><br>Федеральный и городской экологический контроль отвечают за разные объекты.</div><div class="map-insight-note red"><b>3. Сравнивать одинаковые периоды</b><br>Полный 2025 год отдельно от оперативного среза 2026 года.</div></section>' +
+          '</aside>' +
+        '</div>';
+
+      const viewport = document.getElementById("viewport");
+      const canvasEl = document.getElementById("canvas");
+      const svg = document.getElementById("lines");
+      const counter = document.getElementById("counter");
+      const zoomLabel = document.getElementById("zoomLabel");
+      const overlay = document.getElementById("overlay");
+      const drawer = document.getElementById("drawer");
+      const results = document.getElementById("results");
+      const searchBox = document.getElementById("searchBox");
+      const searchInput = document.getElementById("searchInput");
+      const resultList = document.getElementById("resultList");
+      let scale = 1;
+      let tx = 0;
+      let ty = 0;
+      let activeIndex = 0;
+      let drag = null;
+      let moved = false;
+      let isPresenting = false;
+      const cardById = Object.fromEntries(cards.map(c => [c.id, c]));
+      const colors = { green:"#456b55", coord:"#7385a0", region:"#b98254" };
+      function esc(value) {
+        return String(value == null ? "" : value).replace(/[&<>"']/g, ch => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[ch]));
+      }
+      function iconMarkup(id) {
+        const key = String(id).toLowerCase();
+        let kind = "leaf";
+        if (/president/.test(key)) kind = "crown";
+        else if (/parliament|source-law/.test(key)) kind = "law";
+        else if (/audit|rpn|control|ker/.test(key)) kind = "shield";
+        else if (/fires-active|fires-control|fire/.test(key)) kind = "flame";
+        else if (/fires-target|fires-2025|kpi|measure/.test(key)) kind = "chart";
+        else if (/forest|forestry|rosleshoz/.test(key)) kind = "tree";
+        else if (/water/.test(key)) kind = "water";
+        else if (/subsoil|geology/.test(key)) kind = "mountain";
+        else if (/climate|hydromet|weather/.test(key)) kind = "cloud";
+        else if (/moscow|region|territor/.test(key)) kind = "pin";
+        else if (/council|public|coord|data|people/.test(key)) kind = "people";
+        else if (/source|method|document|law/.test(key)) kind = "file";
+        else if (/goal|project|policy|insight|recommend|environment|priority/.test(key)) kind = "target";
+        else if (/government|patrushev|ministry|agency|service|official/.test(key)) kind = "building";
+        const paths = {
+          leaf: '<path d="M20.5 3.5C11.7 3.6 5 6.4 5 13.3c0 3.1 2.2 5.2 5.2 5.2 6.9 0 9.7-6.7 10.3-15Z"/><path d="M3.5 21c3-4.8 7.3-8.5 13-11.4"/>',
+          crown: '<path d="m3 8 4 3 5-6 5 6 4-3-2 11H5L3 8Z"/><path d="M7 22h10"/>',
+          target: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><path d="m12 12 7-7m0 0h-4m4 0v4"/>',
+          building: '<path d="M4 21h16M6 21V8l6-4 6 4v13M9 10h.01M15 10h.01M9 14h.01M15 14h.01M10 21v-4h4v4"/>',
+          people: '<path d="M16 20v-1.6a3.4 3.4 0 0 0-3.4-3.4H7.4A3.4 3.4 0 0 0 4 18.4V20"/><circle cx="10" cy="8" r="3.5"/><path d="M16 4.7a3.5 3.5 0 0 1 0 6.6M17 15h.8a3.2 3.2 0 0 1 3.2 3.2V20"/>',
+          law: '<path d="M12 3v18M6 6h12M7 6l-4 7h8L7 6Zm10 0-4 7h8l-4-7ZM5 21h14"/>',
+          shield: '<path d="M12 3 20 6v5.5c0 4.6-3.1 7.7-8 9.5-4.9-1.8-8-4.9-8-9.5V6l8-3Z"/><path d="m8.5 12 2.3 2.3 4.8-5"/>',
+          tree: '<path d="m12 3 5 6h-3l5 6h-4l4 4H5l4-4H5l5-6H7l5-6Z"/><path d="M12 19v3"/>',
+          water: '<path d="M12 3s7 7.1 7 11.6a7 7 0 1 1-14 0C5 10.1 12 3 12 3Z"/><path d="M9 16c.4 1.2 1.4 1.8 3 1.8"/>',
+          mountain: '<path d="m3 19 6-11 3 5 2-3 7 9H3Z"/><path d="m8 10 2 2m4 0 2 2"/>',
+          cloud: '<path d="M7 18h10a4 4 0 0 0 .4-8A6 6 0 0 0 6 9.5 4.3 4.3 0 0 0 7 18Z"/><path d="M8 21v1m4-1v1m4-1v1"/>',
+          pin: '<path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.3"/>',
+          chart: '<path d="M4 20V5m0 15h17M8 16l4-5 3 2 5-7"/><path d="M17 6h3v3"/>',
+          file: '<path d="M6 3h8l4 4v14H6V3Z"/><path d="M14 3v5h5M9 12h6m-6 4h6"/>',
+          flame: '<path d="M13 3c1 4-2 5-1 8 1-1 2-2 2-4 3 3 5 6 4 9a6 6 0 0 1-12 0c0-3 2-6 5-9 0 3 1 4 2 5 1-3 1-6 0-9Z"/><path d="M10 18a2.5 2.5 0 0 0 5 0c0-1.2-.8-2.2-2.5-3.5C12.8 16 10 16.5 10 18Z"/>'
+        };
+        return '<svg class="map-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">' + paths[kind] + '</svg>';
+      }
+      function updateTransform() {
+        canvasEl.style.transform = "translate3d(" + tx + "px," + ty + "px,0) scale(" + scale + ")";
+        zoomLabel.textContent = Math.round(scale * 100) + "%";
+      }
+      function centerOn(item, targetScale) {
+        const s = targetScale || scale;
+        const vw = viewport.clientWidth;
+        const vh = viewport.clientHeight;
+        tx = vw / 2 - (item.x + 175) * s;
+        ty = vh / 2 - (item.y + 112) * s;
+        scale = s;
+        updateTransform();
+      }
+      function currentZone() { return cards[activeIndex].section; }
+      function updateCounter() {
+        counter.textContent = (cards[activeIndex].section + 1) + " / " + sectionNames.length;
+      }
+      function focusIndex(index, doCenter) {
+        activeIndex = (index + cards.length) % cards.length;
+        updateCounter();
+        if (doCenter) centerOn(cards[activeIndex]);
+        const card = document.querySelector('[data-id="' + cards[activeIndex].id + '"]');
+        document.querySelectorAll(".map-card.active").forEach(el => el.classList.remove("active"));
+        if (card) card.classList.add("active");
+        document.querySelectorAll(".map-sidebar .map-section-link[data-section]").forEach(el => {
+          el.classList.toggle("selected", Number(el.dataset.section) === cards[activeIndex].section);
+        });
+      }
+      function render() {
+        sectionNames.forEach((name, i) => {
+          const x = 0;
+          const y = i * canvas.row;
+          const frame = document.createElement("div");
+          frame.className = "map-group-boundary";
+          frame.style.top = (y + 79) + "px";
+          canvasEl.appendChild(frame);
+          const title = document.createElement("div");
+          title.className = "map-zone-title";
+          title.style.left = (x + 185) + "px";
+          title.style.top = (y + 29) + "px";
+          title.innerHTML = '<span class="map-zone-number">' + String(i + 1).padStart(2,"0") + '</span><h2>' + esc(name) + '</h2>';
+          canvasEl.appendChild(title);
+        });
+        cards.forEach((item, index) => {
+          const card = document.createElement("button");
+          card.type = "button";
+          card.className = "map-card tone-" + item.tone + (item.featured ? " featured" : "");
+          card.dataset.id = item.id;
+          card.dataset.index = index;
+          card.style.left = item.x + "px";
+          card.style.top = item.y + "px";
+          card.setAttribute("aria-label", item.tag + ": " + item.title + ". " + item.summary);
+          card.innerHTML =
+            '<span class="map-card-top"><span class="map-card-icon">' + iconMarkup(item.id) + '</span><span class="map-card-tag">' + esc(item.tag) + '</span><span class="map-card-open">↗</span></span>' +
+            '<h3>' + esc(item.title) + '</h3><p>' + esc(item.summary) + '</p>';
+          card.addEventListener("click", () => { if (!moved) { focusIndex(index, false); openCard(item); } });
+          canvasEl.appendChild(card);
+        });
+        const defs = '<defs><marker id="arrow-green" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L10,5 L0,10 z" fill="#456b55"/></marker><marker id="arrow-coord" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L10,5 L0,10 z" fill="#7385a0"/></marker><marker id="arrow-region" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L10,5 L0,10 z" fill="#b98254"/></marker></defs>';
+        let markup = defs;
+        edges.forEach(link => {
+          const a = cardById[link.from], b = cardById[link.to];
+          if (!a || !b) return;
+          const ax = a.x + 175, ay = a.y + 112, bx = b.x + 175, by = b.y + 112;
+          let x1, y1, x2, y2, d;
+          if (Math.abs(bx - ax) > Math.abs(by - ay)) {
+            const dir = bx > ax ? 1 : -1;
+            x1 = ax + dir * 175; y1 = ay; x2 = bx - dir * 175; y2 = by;
+            const cx = Math.max(50, Math.abs(x2 - x1) * .43);
+            d = "M " + x1 + " " + y1 + " C " + (x1 + dir * cx) + " " + y1 + ", " + (x2 - dir * cx) + " " + y2 + ", " + x2 + " " + y2;
+          } else {
+            const dir = by > ay ? 1 : -1;
+            x1 = ax; y1 = ay + dir * 112; x2 = bx; y2 = by - dir * 112;
+            const cy = Math.max(42, Math.abs(y2 - y1) * .43);
+            d = "M " + x1 + " " + y1 + " C " + x1 + " " + (y1 + dir * cy) + ", " + x2 + " " + (y2 - dir * cy) + ", " + x2 + " " + y2;
+          }
+          const tone = link.tone || "green";
+          markup += '<path class="' + tone + '" d="' + d + '" marker-end="url(#arrow-' + tone + ')"></path>';
+          if (link.label) {
+            const lx = (x1 + x2) / 2, ly = (y1 + y2) / 2 - 9;
+            markup += '<text class="' + tone + '" x="' + lx + '" y="' + ly + '">' + esc(link.label) + '</text>';
+          }
+        });
+        svg.innerHTML = markup;
+        const links = document.getElementById("sectionLinks");
+        const allBtn = document.createElement("button");
+        allBtn.className = "map-section-link";
+        allBtn.innerHTML = "<b>" + iconMarkup("all") + "</b><span>Вся схема</span>";
+        allBtn.addEventListener("click", () => { focusIndex(0, false); centerOn(cards[0], .82); drawer.classList.remove("open"); });
+        links.appendChild(allBtn);
+        sectionNames.forEach((name, i) => {
+          const btn = document.createElement("button");
+          btn.className = "map-section-link";
+          btn.dataset.section = i;
+          btn.innerHTML = "<b>" + String(i + 1).padStart(2,"0") + "</b><span>" + esc(name) + "</span>";
+          btn.addEventListener("click", () => {
+            const index = cards.findIndex(c => c.section === i);
+            focusIndex(index, false);
+            centerOn(cards[index], 1);
+            drawer.classList.remove("open");
+          });
+          links.appendChild(btn);
+        });
+        focusIndex(activeIndex, false);
+        centerOn(cards[activeIndex], 1);
+      }
+      function openCard(item) {
+        const profile = item.profile ? oldProfiles[item.profile] : null;
+        const title = profile ? profile.title : item.title;
+        const leader = profile ? profile.leader : "";
+        const body = profile ? profile.body : item.detail || item.summary;
+        const links = profile ? profile.links : item.links;
+        document.getElementById("dialogTag").textContent = item.tag;
+        document.getElementById("dialogTitle").textContent = title;
+        const bodyEl = document.getElementById("dialogBody");
+        bodyEl.innerHTML = (leader ? '<div class="map-dialog-leader">' + esc(leader) + '</div>' : "") +
+          '<p>' + esc(body) + '</p>' +
+          (links && links.length ? '<div class="map-dialog-links">' + links.map(x => '<a href="' + esc(x[1]) + '" target="_blank" rel="noopener">' + esc(x[0]) + ' ↗</a>').join("") + '</div>' : "");
+        overlay.classList.add("open");
+      }
+      function closeDialog() { overlay.classList.remove("open"); }
+      function step(dir) {
+        const nextSection = (currentZone() + dir + sectionNames.length) % sectionNames.length;
+        const nextIndex = cards.findIndex(c => c.section === nextSection);
+        focusIndex(nextIndex, true);
+      }
+      function zoomAt(next, px, py) {
+        const ns = Math.max(.35, Math.min(1.7, next));
+        const rect = viewport.getBoundingClientRect();
+        const x = px == null ? rect.width / 2 : px;
+        const y = py == null ? rect.height / 2 : py;
+        const wx = (x - tx) / scale, wy = (y - ty) / scale;
+        scale = ns; tx = x - wx * scale; ty = y - wy * scale;
+        updateTransform();
+      }
+      function fitZone() {
+        const sec = currentZone();
+        const x = 0, y = sec * canvas.row;
+        const s = Math.min((viewport.clientWidth - 50) / 1260, (viewport.clientHeight - 130) / 880, 1);
+        tx = (viewport.clientWidth - 1260 * s) / 2 - x * s;
+        ty = (viewport.clientHeight - 880 * s) / 2 - (y + 60) * s;
+        scale = s; updateTransform();
+      }
+      document.getElementById("menuToggle").addEventListener("click", () => { drawer.classList.toggle("open"); results.classList.remove("open"); });
+      document.getElementById("searchToggle").addEventListener("click", () => {
+        searchBox.classList.toggle("open");
+        results.classList.toggle("open", searchBox.classList.contains("open"));
+        if (searchBox.classList.contains("open")) searchInput.focus();
+      });
+      searchInput.addEventListener("input", () => {
+        const q = searchInput.value.trim().toLowerCase();
+        const found = q ? cards.filter(c => (c.title + " " + c.summary + " " + c.tag).toLowerCase().includes(q)).slice(0,8) : [];
+        resultList.innerHTML = found.map(c => '<button class="map-result" data-result="' + esc(c.id) + '"><span>' + esc(c.title) + '<small>' + esc(sectionNames[c.section]) + '</small></span></button>').join("") || (q ? '<p class="map-empty">Ничего не найдено</p>' : '<p class="map-empty">Начни вводить название органа, руководителя или показателя</p>');
+        resultList.querySelectorAll("[data-result]").forEach(btn => btn.addEventListener("click", () => {
+          const index = cards.findIndex(c => c.id === btn.dataset.result);
+          focusIndex(index, true); results.classList.remove("open"); searchBox.classList.remove("open");
+        }));
+      });
+      document.getElementById("showToggle").addEventListener("click", event => {
+        isPresenting = !isPresenting;
+        document.getElementById("presentation").classList.toggle("open", isPresenting);
+        event.currentTarget.innerHTML = isPresenting ? "<span>Ⅱ</span><span>Пауза</span>" : "<span>▷</span><span>Показ</span>";
+        if (isPresenting) focusIndex(activeIndex, true);
+      });
+      document.getElementById("prev").addEventListener("click", () => step(-1));
+      document.getElementById("next").addEventListener("click", () => step(1));
+      document.getElementById("zoomIn").addEventListener("click", () => zoomAt(scale + .12));
+      document.getElementById("zoomOut").addEventListener("click", () => zoomAt(scale - .12));
+      document.getElementById("fit").addEventListener("click", fitZone);
+      document.getElementById("dialogClose").addEventListener("click", closeDialog);
+      overlay.addEventListener("click", event => { if (event.target === overlay) closeDialog(); });
+      document.addEventListener("keydown", event => {
+        if (event.key === "Escape") { closeDialog(); drawer.classList.remove("open"); results.classList.remove("open"); }
+        if (overlay.classList.contains("open")) return;
+        if (event.key === "ArrowRight") step(1);
+        if (event.key === "ArrowLeft") step(-1);
+      });
+      viewport.addEventListener("pointerdown", event => {
+        if (event.target.closest("button, input, .map-bottom-left, .map-bottom-right, .map-drawer, .map-results, .map-overlay, .map-topbar")) return;
+        drag = { x:event.clientX, y:event.clientY, tx, ty };
+        moved = false; viewport.setPointerCapture(event.pointerId);
+      });
+      viewport.addEventListener("pointermove", event => {
+        if (!drag) return;
+        const dx = event.clientX - drag.x, dy = event.clientY - drag.y;
+        if (Math.abs(dx) + Math.abs(dy) > 5) moved = true;
+        tx = drag.tx + dx; ty = drag.ty + dy; updateTransform();
+      });
+      viewport.addEventListener("pointerup", () => { if (drag) setTimeout(() => { moved = false; }, 0); drag = null; });
+      viewport.addEventListener("wheel", event => {
+        if (event.ctrlKey || event.metaKey) { event.preventDefault(); zoomAt(scale + (event.deltaY < 0 ? .08 : -.08), event.offsetX, event.offsetY); }
+        else { tx -= event.deltaX; ty -= event.deltaY; updateTransform(); }
+      }, { passive:false });
+      render();
+      updateCounter();
+    })();
   </script>
 </body>
 </html>
